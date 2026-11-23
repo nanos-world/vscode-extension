@@ -2613,7 +2613,7 @@ function Client.GetPackages(package_type_filter) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/client#static-function-getsettings">docs</a>
 ---
 ---Gets the local player's game Settings
----@return { ToggleSprint: boolean, ToggleCrouch: boolean, ToggleAim: boolean, ToggleWalk: boolean, MouseSensitivity: number, MouseSmoothing: boolean, AutoReAlignCamera: boolean, FOVCanChange: boolean, CameraBending: integer, EnableCustomLoadingScreen: boolean, VolumeMusic: integer, VolumeMenuMusic: integer, VolumeUI: integer, VolumeSFX: integer, VolumeAmbient: integer, VolumeOverall: integer, VolumeVoice: integer, VoicePushToTalk: boolean, PlaySoundInDesktop: boolean, PlayTypingSounds: boolean, Gamma: integer, MotionBlur: integer, FOV: integer, GameMaxFPS: integer, RayTracing: boolean, HardwareRayTracing: boolean, RHI: integer, BloodDecalQualityLevel: integer, AntiAliasingMethod: integer, ShadowMapMethod: integer, MegaLights: boolean, UpscalingMethod: integer, UpscalingQuality: integer, UpscalingSharpness: integer, FrameGenerationMethod: integer, LatencyReductionMethod: integer, DLSSFrameGenerationMode: integer, DLSSRayReconstruction: boolean, CEFSharedTexture: boolean, CEFUseHardwareAcceleration: boolean, CEFUseMessageLoopSchedule: boolean, CEFUseExternalBeginFrame: boolean, CEFMaxFrameRate: integer, CEFMaxResolution: integer, ScreenResolution: Vector2D, FullscreenMode: integer, VSync: boolean, ResolutionScale: number, OverallQuality: integer, ViewDistanceQuality: integer, ShadowQuality: integer, GlobalIlluminationQuality: integer, ReflectionQuality: integer, AntiAliasingQuality: integer, TextureQuality: integer, VisualEffectQuality: integer, PostProcessingQuality: integer, FoliageQuality: integer, ShadingQuality: integer } @the current Settings
+---@return { ToggleSprint: boolean, ToggleCrouch: boolean, ToggleAim: boolean, ToggleWalk: boolean, MouseSensitivity: number, AutoReAlignCamera: boolean, FOVCanChange: boolean, CameraBending: integer, EnableCustomLoadingScreen: boolean, VolumeMusic: integer, VolumeMenuMusic: integer, VolumeUI: integer, VolumeSFX: integer, VolumeAmbient: integer, VolumeOverall: integer, VolumeVoice: integer, VoicePushToTalk: boolean, PlaySoundInDesktop: boolean, PlayTypingSounds: boolean, Gamma: integer, MotionBlur: integer, FOV: integer, GameMaxFPS: integer, RayTracing: boolean, HardwareRayTracing: boolean, RHI: integer, BloodDecalQualityLevel: integer, AntiAliasingMethod: integer, ShadowMapMethod: integer, MegaLights: boolean, UpscalingMethod: integer, UpscalingQuality: integer, UpscalingSharpness: integer, FrameGenerationMethod: integer, LatencyReductionMethod: integer, DLSSFrameGenerationMode: integer, DLSSRayReconstruction: boolean, CEFSharedTexture: boolean, CEFUseHardwareAcceleration: boolean, CEFUseMessageLoopSchedule: boolean, CEFUseExternalBeginFrame: boolean, CEFMaxFrameRate: integer, CEFMaxResolution: integer, ScreenResolution: Vector2D, FullscreenMode: integer, VSync: boolean, ResolutionScale: number, OverallQuality: integer, ViewDistanceQuality: integer, ShadowQuality: integer, GlobalIlluminationQuality: integer, ReflectionQuality: integer, AntiAliasingQuality: integer, TextureQuality: integer, VisualEffectQuality: integer, PostProcessingQuality: integer, FoliageQuality: integer, ShadingQuality: integer } @the current Settings
 function Client.GetSettings() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
@@ -7961,12 +7961,12 @@ Server = {}
 function Server.AddMapSpawnPoint(location, rotation) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
----<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-banbyaccountid">docs</a>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-banbysteamid">docs</a>
 ---
----Ban the player from the server by its Account ID, ideal for banning from inside PlayerConnect event
----@param player_account_id string @The Player's nanos world account ID
+---Bans the player from the server by its Steam ID, ideal for banning from inside PlayerConnect event<br/><br/>The Steam ID is added to <code>banned_ids</code> in the Config.toml, and the player is kicked if connected. It also works for players who are not connected
+---@param player_steam_id string @The Player's Steam ID (SteamID64)
 ---@param reason string @The reason shown to the Player
-function Server.BanByAccountID(player_account_id, reason) end
+function Server.BanBySteamID(player_steam_id, reason) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-changemap">docs</a>
@@ -8035,6 +8035,13 @@ function Server.GetDescription() end
 ---@param entity_id integer @The entity ID
 ---@return Entity? @the entity
 function Server.GetEntityByID(entity_id) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-getheldconnections">docs</a>
+---
+---Returns all players currently held in the loading screen<br/><br/>Useful to rebuild your queue after reloading the package
+---@return { steam_id: string, account_id: string, name: string, ip: string }[] @The held players
+function Server.GetHeldConnections() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-getip">docs</a>
@@ -8156,6 +8163,15 @@ function Server.GetValue(key, fallback) end
 function Server.GetVersion() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-holdconnection">docs</a>
+---
+---Holds a connecting player in the loading screen with a message, before he starts downloading the server files<br/><br/>Only works from inside the <code>PlayerConnect</code> event, or on a connection already held, which only updates its message (e.g. his position in your queue). The player waits until you call <code>Server.ReleaseConnection()</code> or kick him, which lets you verify him asynchronously (database, web API) or build your own queue.<br/><br/>Held players are not counted in <code>max_players</code> nor shown in the server list. If the server is full, new connections only get in up to <code>max_held_connections</code> from the Config.toml, which is 0 by default (full servers refuse new players)
+---@param player_steam_id string @The Player's Steam ID (SteamID64)
+---@param message string @Plain text shown in the loading screen, up to 256 bytes
+---@return boolean @If the connection is now held
+function Server.HoldConnection(player_steam_id, message) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-isannounced">docs</a>
 ---
 ---Returns if the Server is announced in the Master List
@@ -8178,12 +8194,12 @@ function Server.IsPackageLoaded(package_name) end
 function Server.IsUnsafeLibsEnabled() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
----<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-kickbyaccountid">docs</a>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-kickbysteamid">docs</a>
 ---
----Kicks the player from the server by its Account ID, ideal for kicking from inside PlayerConnect event
----@param player_account_id string @The Player's nanos world account ID
+---Kicks the player from the server by its Steam ID, ideal for kicking from inside PlayerConnect event or while holding the connection
+---@param player_steam_id string @The Player's Steam ID (SteamID64)
 ---@param reason string @The reason shown to the Player
-function Server.KickByAccountID(player_account_id, reason) end
+function Server.KickBySteamID(player_steam_id, reason) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-loadpackage">docs</a>
@@ -8192,6 +8208,14 @@ function Server.KickByAccountID(player_account_id, reason) end
 ---@param package_folder_name string @The package to load
 ---@return boolean @if the Package was loaded
 function Server.LoadPackage(package_folder_name) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-releaseconnection">docs</a>
+---
+---Lets a held player in, he starts downloading the server files and joins as usual<br/><br/>Returns <code>false</code> if the server is full (<code>max_players</code> is always respected) or the player is not held, in which case he stays held
+---@param player_steam_id string @The Player's Steam ID (SteamID64)
+---@return boolean @If the player was let in
+function Server.ReleaseConnection(player_steam_id) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-reloadpackage">docs</a>
@@ -8279,9 +8303,9 @@ function Server.Stop() end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-unban">docs</a>
 ---
----Unbans a Player by its account ID
----@param account_id string @nanos account ID
-function Server.Unban(account_id) end
+---Unbans a Player by its Steam ID
+---@param player_steam_id string @The Player's Steam ID (SteamID64)
+function Server.Unban(player_steam_id) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-unloadpackage">docs</a>
@@ -8300,8 +8324,8 @@ function Server.UnloadPackage(package_folder_name) end
 ---@overload fun(event_name: "ChangeMap", callback: fun(old_map: string, new_map: string)): fun(old_map: string, new_map: string) @Called when the map changes<br/><br/>This is always called just before Restart event
 ---@overload fun(event_name: "PackageLoad", callback: fun(package_name: string)): fun(package_name: string) @Triggered when any package is loaded
 ---@overload fun(event_name: "PackageUnload", callback: fun(package_name: string)): fun(package_name: string) @Triggered when any package is unloaded
----@overload fun(event_name: "PlayerConnect", callback: fun(ip: string, player_account_id: string, player_name: string, player_steam_id: string)): fun(ip: string, player_account_id: string, player_name: string, player_steam_id: string) @Called when a player is attempting to connect to the server<br/><br/>It is called before the Player entity is created.<br/><br/>To refuse the connection, call <code>Server.KickByAccountID()</code> or <code>Server.BanByAccountID()</code> with the <code>player_account_id</code> (returning <code>false</code> is deprecated)
----@overload fun(event_name: "PlayerDisconnect", callback: fun(ip: string, player_account_id: string, player_name: string, player_steam_id: string, disconnect_reason: string)): fun(ip: string, player_account_id: string, player_name: string, player_steam_id: string, disconnect_reason: string) @Called when a player is disconnecting from the server
+---@overload fun(event_name: "PlayerConnect", callback: fun(ip: string, player_account_id: string, player_name: string, player_steam_id: string)): fun(ip: string, player_account_id: string, player_name: string, player_steam_id: string) @Called when a player is attempting to connect to the server, after Steam authenticated him<br/><br/>It is called before the Player entity is created and before he starts downloading the server files.<br/><br/>To refuse the connection, call <code>Server.KickBySteamID()</code> or <code>Server.BanBySteamID()</code> with the <code>player_steam_id</code> (returning <code>false</code> is deprecated). To decide later (e.g. after an asynchronous check, or to make him wait in a queue), call <code>Server.HoldConnection()</code>
+---@overload fun(event_name: "PlayerDisconnect", callback: fun(ip: string, player_account_id: string, player_name: string, player_steam_id: string, disconnect_reason: string)): fun(ip: string, player_account_id: string, player_name: string, player_steam_id: string, disconnect_reason: string) @Called when a player is disconnecting from the server<br/><br/>It is also called for players who never fully connected, including the ones held with <code>Server.HoldConnection()</code>
 ---@overload fun(event_name: "Restart", callback: fun()): fun() @Triggered when the server is restarting
 ---@overload fun(event_name: "Start", callback: fun()): fun() @Triggered once when the server has started and all packages are loaded
 ---@overload fun(event_name: "Stop", callback: fun()): fun() @Triggered when the server is stopping
@@ -8315,8 +8339,8 @@ function Server.Subscribe(event_name, callback) end
 ---@overload fun(event_name: "ChangeMap", callback: fun(old_map: string, new_map: string)) @Called when the map changes<br/><br/>This is always called just before Restart event
 ---@overload fun(event_name: "PackageLoad", callback: fun(package_name: string)) @Triggered when any package is loaded
 ---@overload fun(event_name: "PackageUnload", callback: fun(package_name: string)) @Triggered when any package is unloaded
----@overload fun(event_name: "PlayerConnect", callback: fun(ip: string, player_account_id: string, player_name: string, player_steam_id: string)) @Called when a player is attempting to connect to the server<br/><br/>It is called before the Player entity is created.<br/><br/>To refuse the connection, call <code>Server.KickByAccountID()</code> or <code>Server.BanByAccountID()</code> with the <code>player_account_id</code> (returning <code>false</code> is deprecated)
----@overload fun(event_name: "PlayerDisconnect", callback: fun(ip: string, player_account_id: string, player_name: string, player_steam_id: string, disconnect_reason: string)) @Called when a player is disconnecting from the server
+---@overload fun(event_name: "PlayerConnect", callback: fun(ip: string, player_account_id: string, player_name: string, player_steam_id: string)) @Called when a player is attempting to connect to the server, after Steam authenticated him<br/><br/>It is called before the Player entity is created and before he starts downloading the server files.<br/><br/>To refuse the connection, call <code>Server.KickBySteamID()</code> or <code>Server.BanBySteamID()</code> with the <code>player_steam_id</code> (returning <code>false</code> is deprecated). To decide later (e.g. after an asynchronous check, or to make him wait in a queue), call <code>Server.HoldConnection()</code>
+---@overload fun(event_name: "PlayerDisconnect", callback: fun(ip: string, player_account_id: string, player_name: string, player_steam_id: string, disconnect_reason: string)) @Called when a player is disconnecting from the server<br/><br/>It is also called for players who never fully connected, including the ones held with <code>Server.HoldConnection()</code>
 ---@overload fun(event_name: "Restart", callback: fun()) @Triggered when the server is restarting
 ---@overload fun(event_name: "Start", callback: fun()) @Triggered once when the server has started and all packages are loaded
 ---@overload fun(event_name: "Stop", callback: fun()) @Triggered when the server is stopping
