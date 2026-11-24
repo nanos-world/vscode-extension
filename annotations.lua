@@ -2193,7 +2193,7 @@ function CharacterSimple:GetAnimationBlueprintPropertyValue(property_name) end
 ---@return boolean @Whether this Character is crouching
 function CharacterSimple:IsCrouching() end
 
----<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/authority-only.png" height="21"> <b>[Authority Side]</b>
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/charactersimple#function-playanimation">docs</a>
 ---
 ---Plays an Animation Montage on this character
@@ -7994,6 +7994,13 @@ function Server.GetActorsInRadius(location, radius, only_classes, dimension) end
 function Server.GetAllValuesKeys() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-getbans">docs</a>
+---
+---Returns all banned Players<br/><br/>The same list kept in the server's Bans.toml
+---@return { steam_id: string, name: string, reason: string, banned_at: string }[] @The banned players
+function Server.GetBans() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-getconnectioncount">docs</a>
 ---
 ---Returns the number of connected players (including players in the process of connecting)
@@ -8177,6 +8184,14 @@ function Server.HoldConnection(player_steam_id, message) end
 ---Returns if the Server is announced in the Master List
 ---@return boolean @if the Server is announced in the Master List
 function Server.IsAnnounced() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-isbanned">docs</a>
+---
+---Returns if a Player is banned, by its Steam ID
+---@param player_steam_id string @The Player's Steam ID (SteamID64)
+---@return boolean @If the Steam ID is banned
+function Server.IsBanned(player_steam_id) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-ispackageloaded">docs</a>
