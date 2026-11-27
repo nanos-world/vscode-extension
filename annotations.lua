@@ -5998,7 +5998,7 @@ function Pawn:GetCanJump() end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-getcapsulesize">docs</a>
 ---
----Gets the Capsule Size
+---Gets the configured capsule size<br/><br/>On both the server and the client, each field returns 0 when set to automatic sizing. The client calculates and applies the automatic dimensions locally. For example, after `SetCapsuleSize(50, 100)`, this returns `Radius = 50`, `HalfHeight = 100` and `CrouchedHalfHeight = 0`
 ---@return { Radius: integer, HalfHeight: integer, CrouchedHalfHeight: integer } @Capsule Size
 function Pawn:GetCapsuleSize() end
 
@@ -6168,7 +6168,7 @@ function Pawn:SetCanJump(can_jump) end
 ---Sets this Pawn's Capsule size<br/><br/>It affects the Camera location and the Pawn's collision
 ---@param radius? integer @Pass 0 to auto calculate the radius based on the mesh bounds (Default: 0)
 ---@param half_height? integer @Pass 0 to auto calculate the half height based on the mesh bounds (Default: 0)
----@param crouched_half_height? integer @Pass 0 to auto calculate the crouched half height based on the mesh bounds (Default: 0)
+---@param crouched_half_height? integer @Pass 0 to use 70% of the standing half height on the client (Default: 0)
 function Pawn:SetCapsuleSize(radius, half_height, crouched_half_height) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/network-authority.png" height="21"> <b>[Network Authority]</b>
@@ -7658,7 +7658,7 @@ function Rotator.Random(roll, min, max) end
 ---
 ---Checks against another Rotator for equality, within a tolerance
 ---@param other Rotator @The Rotator to compare to
----@param tolerance? number @Max difference allowed per axis, in degrees (Default: 0.000001)
+---@param tolerance? number @Max difference allowed per axis, in degrees (Default: 0.0001)
 ---@return boolean @Whether the Rotators are equal
 function Rotator:Equals(other, tolerance) end
 
@@ -7694,7 +7694,7 @@ function Rotator:GetUpVector() end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/structs/rotator#function-isnearlyzero">docs</a>
 ---
 ---Checks whether rotator is near to zero within a specified tolerance
----@param tolerance? number @Tolerance to check (Default: 0.000001)
+---@param tolerance? number @Tolerance to check (Default: 0.0001)
 ---@return boolean @whether the rotator is nearly zero
 function Rotator:IsNearlyZero(tolerance) end
 
@@ -9636,7 +9636,7 @@ function Vector:Dot(other) end
 ---
 ---Check against another vector for equality, within specified error limits<br/><br/>Check if the vector is equal to another vector, within specified error limits
 ---@param other Vector @The vector to compare to
----@param tolerance? number @The error limits (Default: 0.000001)
+---@param tolerance? number @The error limits (Default: 0.0001)
 ---@return boolean @Are the vectors equal or not
 function Vector:Equals(other, tolerance) end
 
@@ -9668,7 +9668,7 @@ function Vector:IsNear(other, radius) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/structs/vector#function-isnearlyzero">docs</a>
 ---
 ---Checks whether vector is near to zero within a specified tolerance
----@param tolerance? number @The error limits (Default: 0.000001)
+---@param tolerance? number @The error limits (Default: 0.0001)
 ---@return boolean @If the bool is near to zero
 function Vector:IsNearlyZero(tolerance) end
 
@@ -9764,6 +9764,15 @@ function Vector2D:DistanceSquared(other) end
 function Vector2D:Dot(other) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/structs/vector2d#function-equals">docs</a>
+---
+---Checks against another vector for equality, within a tolerance
+---@param other Vector2D @The vector to compare to
+---@param tolerance? number @The error limits (Default: 0.0001)
+---@return boolean @Are the vectors equal or not
+function Vector2D:Equals(other, tolerance) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/structs/vector2d#function-isnear">docs</a>
 ---
 ---Efficiently checks whether vector is near to another vector within a specified radius
@@ -9771,6 +9780,21 @@ function Vector2D:Dot(other) end
 ---@param radius number @The radius to check
 ---@return boolean @If the vector is near to the other vector
 function Vector2D:IsNear(other, radius) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/structs/vector2d#function-isnearlyzero">docs</a>
+---
+---Checks whether vector is near to zero within a specified tolerance
+---@param tolerance? number @The error limits (Default: 0.0001)
+---@return boolean @If the vector is near to zero
+function Vector2D:IsNearlyZero(tolerance) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/structs/vector2d#function-iszero">docs</a>
+---
+---Checks whether all components of the vector are exactly zero
+---@return boolean @If all components of the vector are exactly zero
+function Vector2D:IsZero() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/structs/vector2d#function-lerp">docs</a>
