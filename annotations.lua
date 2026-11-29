@@ -2662,6 +2662,13 @@ function Client.OpenEscapeMenu(open_settings) end
 function Client.SetDebugEnabled(enable_debug) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/client#static-function-setescapemenustorevisibility">docs</a>
+---
+---Shows or hides the Store tab in the Escape Menu<br/><br/>The tab is visible by default on servers with Tebex enabled. Scripts can still open a Tebex checkout while the Store is hidden
+---@param visible boolean 
+function Client.SetEscapeMenuStoreVisibility(visible) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/client#static-function-setescapemenutext">docs</a>
 ---
 ---Sets the Escape Menu text as Markdown
@@ -8936,12 +8943,26 @@ function Steam.Unsubscribe(event_name, callback) end
 
 
 
----<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/tebex">docs</a>
 ---
 ---Sell packages from your Tebex store in game and deliver them to your players
 ---@class Tebex
 Tebex = {}
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/tebex#static-function-getcategoriesasync">docs</a>
+---
+---Requests the categories of your Tebex store, with their packages<br/><br/>The list comes from the Tebex Headless API, as the array of categories Tebex returns, each with its <code>packages</code>, using the field names from the Tebex Headless API documentation. The package <code>id</code> is the one <code>Tebex.OpenCheckoutOverlay</code> takes
+---@param callback function @Called with the result
+function Tebex.GetCategoriesAsync(callback) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/tebex#static-function-getpublictoken">docs</a>
+---
+---Gets the public token of your Tebex store<br/><br/>Use it to call the Tebex Headless API yourself, for example from a HTTP request. It is the same token your store page uses, so it is safe to share with players
+---@return string @The public token, or an empty string
+function Tebex.GetPublicToken() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/tebex#static-function-opencheckoutoverlay">docs</a>
