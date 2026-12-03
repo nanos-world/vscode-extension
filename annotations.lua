@@ -2613,7 +2613,7 @@ function Client.GetPackages(package_type_filter) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/client#static-function-getsettings">docs</a>
 ---
 ---Gets the local player's game Settings
----@return { ToggleSprint: boolean, ToggleCrouch: boolean, ToggleAim: boolean, ToggleWalk: boolean, MouseSensitivity: number, AutoReAlignCamera: boolean, FOVCanChange: boolean, CameraBending: integer, EnableCustomLoadingScreen: boolean, VolumeMusic: integer, VolumeMenuMusic: integer, VolumeUI: integer, VolumeSFX: integer, VolumeAmbient: integer, VolumeOverall: integer, VolumeVoice: integer, VoicePushToTalk: boolean, PlaySoundInDesktop: boolean, PlayTypingSounds: boolean, Gamma: integer, MotionBlur: integer, FOV: integer, GameMaxFPS: integer, RayTracing: boolean, HardwareRayTracing: boolean, RHI: integer, BloodDecalQualityLevel: integer, AntiAliasingMethod: integer, ShadowMapMethod: integer, MegaLights: boolean, UpscalingMethod: integer, UpscalingQuality: integer, UpscalingSharpness: integer, FrameGenerationMethod: integer, LatencyReductionMethod: integer, DLSSFrameGenerationMode: integer, DLSSRayReconstruction: boolean, CEFSharedTexture: boolean, CEFUseHardwareAcceleration: boolean, CEFUseMessageLoopSchedule: boolean, CEFUseExternalBeginFrame: boolean, CEFMaxFrameRate: integer, CEFMaxResolution: integer, ScreenResolution: Vector2D, FullscreenMode: integer, VSync: boolean, ResolutionScale: number, OverallQuality: integer, ViewDistanceQuality: integer, ShadowQuality: integer, GlobalIlluminationQuality: integer, ReflectionQuality: integer, AntiAliasingQuality: integer, TextureQuality: integer, VisualEffectQuality: integer, PostProcessingQuality: integer, FoliageQuality: integer, ShadingQuality: integer } @the current Settings
+---@return { ToggleSprint: boolean, ToggleCrouch: boolean, ToggleAim: boolean, ToggleWalk: boolean, MouseSensitivity: number, AutoReAlignCamera: boolean, FOVCanChange: boolean, CameraBending: integer, CameraShake: integer, EnableCustomLoadingScreen: boolean, VolumeMusic: integer, VolumeMenuMusic: integer, VolumeUI: integer, VolumeSFX: integer, VolumeAmbient: integer, VolumeOverall: integer, VolumeVoice: integer, VoicePushToTalk: boolean, PlaySoundInDesktop: boolean, PlayTypingSounds: boolean, Gamma: integer, MotionBlur: integer, FOV: integer, GameMaxFPS: integer, RayTracing: boolean, HardwareRayTracing: boolean, RHI: integer, BloodDecalQualityLevel: integer, AntiAliasingMethod: integer, ShadowMapMethod: integer, MegaLights: boolean, UpscalingMethod: integer, UpscalingQuality: integer, UpscalingSharpness: integer, FrameGenerationMethod: integer, LatencyReductionMethod: integer, DLSSFrameGenerationMode: integer, DLSSRayReconstruction: boolean, CEFSharedTexture: boolean, CEFUseHardwareAcceleration: boolean, CEFUseMessageLoopSchedule: boolean, CEFUseExternalBeginFrame: boolean, CEFMaxFrameRate: integer, CEFMaxResolution: integer, ScreenResolution: Vector2D, FullscreenMode: integer, VSync: boolean, ResolutionScale: number, OverallQuality: integer, ViewDistanceQuality: integer, ShadowQuality: integer, GlobalIlluminationQuality: integer, ReflectionQuality: integer, AntiAliasingQuality: integer, TextureQuality: integer, VisualEffectQuality: integer, PostProcessingQuality: integer, FoliageQuality: integer, ShadingQuality: integer } @the current Settings
 function Client.GetSettings() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
@@ -2653,6 +2653,27 @@ function Client.IsVOIPSelfMuted() end
 ---Opens the escape menu
 ---@param open_settings? boolean @If true, opens the Settings tab directly (Default: false)
 function Client.OpenEscapeMenu(open_settings) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/client#static-function-playcamerashake">docs</a>
+---
+---Shakes the local camera with a procedural noise or wave, optionally attenuated by the distance from the camera to a location<br/><br/><code>CameraShakeType.Noise</code> is a smooth random tremor, different every time, good for explosions and rumble. <code>CameraShakeType.Wave</code> moves each axis back and forth in a regular wave, and as it starts from zero by default it always kicks the camera to the same side first, good for recoil and impacts.<br/><br/>Without a <code>location</code> the shake plays at full strength. With one, it is at full strength inside <code>inner_radius</code> and fades to nothing at <code>outer_radius</code>, measured once when the shake starts. Use a <code>duration</code> of 0 to shake until <code>StopCameraShakes</code> is called.
+---@param type CameraShakeType @The kind of movement
+---@param duration number @Duration in seconds, 0 or less to shake until stopped
+---@param location_amplitude Vector @How much the camera moves on each of its local axes (X is forward)
+---@param rotation_amplitude Rotator @How much the camera rotates on each axis, in degrees
+---@param location_frequency? Vector @How fast each location axis moves. Cycles per second for Wave (Default: Vector(10, 10, 10))
+---@param rotation_frequency? Rotator @How fast each rotation axis moves. Cycles per second for Wave (Default: Rotator(10, 10, 10))
+---@param blend_in_time? number @Time in seconds to reach the full shake (Default: 0.1)
+---@param blend_out_time? number @Time in seconds to fade the shake out at the end (Default: 0.2)
+---@param fov_amplitude? number @How much the FOV changes, in degrees (Default: 0)
+---@param fov_frequency? number @How fast the FOV changes. Cycles per second for Wave (Default: 10)
+---@param random_start? boolean @Wave only: starts each axis at a random point of the wave instead of zero. Noise always starts random (Default: false)
+---@param location? Vector @The epicenter of the shake. Leave it out to shake at full strength (Default: nil)
+---@param inner_radius? number @Cameras inside this radius of the location get the full shake (Default: 0)
+---@param outer_radius? number @Cameras outside this radius of the location are not affected (Default: 2000)
+---@param falloff? number @Exponent of the fade between the inner and outer radius, 1 is linear (Default: 1)
+function Client.PlayCameraShake(type, duration, location_amplitude, rotation_amplitude, location_frequency, rotation_frequency, blend_in_time, blend_out_time, fov_amplitude, fov_frequency, random_start, location, inner_radius, outer_radius, falloff) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/client#static-function-setdebugenabled">docs</a>
@@ -2725,6 +2746,13 @@ function Client.SetValue(key, value) end
 ---@param add_to_notification_list? boolean @Whether to add this notification to the notification list (accessible from the bell icon on the top-right corner) (Default: true)
 ---@param duration? number @Duration in seconds to display the notification (Default: 10)
 function Client.ShowNotification(text, notification_type, add_to_notification_list, duration) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/client#static-function-stopcamerashakes">docs</a>
+---
+---Stops all Camera Shakes started with <code>PlayCameraShake</code>
+---@param immediately? boolean @Whether to stop right away instead of blending out (Default: false)
+function Client.StopCameraShakes(immediately) end
 
 
 
@@ -11211,7 +11239,7 @@ function Weapon:SetParticlesShells(particle_shells_asset_path) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/weapon#function-setrecoil">docs</a>
 ---
 ---Sets the base recoil of this Weapon
----@param recoil number @0 means no Recoil, default is 1
+---@param recoil number @0 means no Recoil, default is 1. The camera shake of each shot gets stronger with it
 function Weapon:SetRecoil(recoil) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -12133,6 +12161,13 @@ CameraMode = {
     FPSOnly = 1, -- First person only
     FPSTPS = 0, -- Can switch between first and third person
     TPSOnly = 2, -- Third person onl
+}
+
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/glossary/enums#camerashaketype">docs</a>
+---@enum CameraShakeType
+CameraShakeType = {
+    Noise = 0, -- Smooth random tremor, different every time (explosions, rumble)
+    Wave = 1, -- Regular back and forth on each axis, a directional kick when it starts from zero (recoil, impacts, sway
 }
 
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/glossary/enums#ccdmode">docs</a>
