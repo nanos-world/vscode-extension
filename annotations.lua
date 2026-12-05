@@ -4271,7 +4271,7 @@ function Grenade.GetPairs() end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/grenade#function-explode">docs</a>
 ---
----Forces this grenade to Explode<br/><br/></br></br>Without an instigator, the explosion belongs to the last Player who held this grenade, or to nobody if it was never picked up. An explosion with no owner damages everyone, ignoring Teams
+---Forces this grenade to Explode<br/><br/>Without an instigator, the explosion belongs to the last Player who held this grenade, or to nobody if it was never picked up. An explosion with no owner damages everyone, ignoring Teams
 ---@param instigator? Player @The Player who owns the explosion, so Characters on the same Team are not damaged (Default: nil)
 function Grenade:Explode(instigator) end
 
@@ -8156,7 +8156,7 @@ function Server.GetPackages(only_loaded, package_type_filter) end
 ---Returns the players within the specified radius
 ---@param location Vector @The center location of the search
 ---@param radius number @The search radius
----@param dimension? integer @The dimension to search in (Default: 0)
+---@param dimension? integer @The dimension to search in (pass 0 for all dimensions) (Default: 0)
 ---@return Player[] @The players found in radius
 function Server.GetPlayersInRadius(location, radius, dimension) end
 
@@ -11678,7 +11678,7 @@ function WebUI:SetVisibility(visibility) end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/webui#function-spawnsound">docs</a>
 ---
----Spawns a Sound entity that plays this WebUI audio
+---Spawns a Sound entity that plays this WebUI audio<br/><br/>A WebUI is silent unless a Sound is spawned with this method
 ---@param location? Vector @World location of the Sound, if 3D (Default: Vector(0, 0, 0))
 ---@param is_2d? boolean @Whether the Sound is 2D (Default: true)
 ---@param volume? number @Volume multiplier (Default: 1.0)
