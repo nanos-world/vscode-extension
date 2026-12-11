@@ -3887,7 +3887,7 @@ function File.GetDirectories(path_filter, max_depth) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/file#static-function-getfiles">docs</a>
 ---
 ---Gets a list of all files in a directory<br/><br/>Filters are optional. Note that the results may differ between Linux and Windows due to the way the file system works
----@param path_filter? string|table @Path filter (Default: "")
+---@param path_filter? string @Path filter (Default: "")
 ---@param extension_filter? string @E.g.: <code>.lua</code> (Default: "")
 ---@param max_depth? integer @The maximum depth to go further in the folders while searching. Pass -1 for maximum depth (Default: -1)
 ---@return string[] @List of files
@@ -5514,7 +5514,7 @@ function Package.GetDirectories(path_filter) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/package#static-function-getfiles">docs</a>
 ---
 ---Gets a list of all files in this package<br/><br/>Filters are optional
----@param path_filter? string|table @Path filter (Default: "")
+---@param path_filter? string @Path filter (Default: "")
 ---@param extension_filter? string @Example: <code>.lua</code> (Default: "")
 ---@return string[] @List of files
 function Package.GetFiles(path_filter, extension_filter) end
