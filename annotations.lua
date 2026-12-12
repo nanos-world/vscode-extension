@@ -227,7 +227,7 @@ function Actor:GetScreenPercentage() end
 ---Gets a Socket Transform in world space given a bone or socket name
 ---@param socket_name string @Name of the socket
 ---@param attachable_id? string @The attachable ID (set with <code>AddSkeletalMeshAttached</code> or <code>AddStaticMeshAttached</code>) to read the Socket from. Pass empty to read from the main mesh (Default: "")
----@return { Location: Vector, Rotation: Rotator, Scale: Vector } @Socket Transform in world space given a bone or socket name
+---@return { Location: Vector, Rotation: Rotator, Scale: Vector }? @Socket Transform in world space given a bone or socket name, or nil if the socket or attachable is not found or the mesh is still loading
 function Actor:GetSocketTransform(socket_name, attachable_id) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -2763,6 +2763,7 @@ function Client.StopCameraShakes(immediately) end
 ---@overload fun(event_name: "LanguageChange", callback: fun(language: string)): fun(language: string) @Called when the Client language changes
 ---@overload fun(event_name: "PackageLoad", callback: fun(package_name: string)): fun(package_name: string) @Triggered when any package is loaded
 ---@overload fun(event_name: "PackageUnload", callback: fun(package_name: string)): fun(package_name: string) @Triggered when any package is unloaded
+---@overload fun(event_name: "PostTick", callback: fun(delta_time: number)): fun(delta_time: number) @Called Every Frame after all ticks and the camera update. Do not abuse<br/><br/>Use it for what reads the camera of the current frame, like <code>Viewport.ProjectWorldToScreen()</code> or placing things on screen over other entities: in <code>Tick</code> the camera is still the one from the previous frame, so they lag one frame behind while the camera moves<br/><br/>Changes to the camera made here only take effect in the next frame, so camera manipulation still belongs in <code>Tick</code>
 ---@overload fun(event_name: "SpawnLocalPlayer", callback: fun(local_player: Player)): fun(local_player: Player) @Called when the local player spawns (just after the game has loaded)
 ---@overload fun(event_name: "Tick", callback: fun(delta_time: number)): fun(delta_time: number) @Called Every Frame. Do not abuse
 ---@overload fun(event_name: "ValueChange", callback: fun(key: string, value: any)): fun(key: string, value: any) @Triggered when a Value is changed with <code>Client.SetValue()</code> or <code>Server.SetValue()</code> (for synced values)
@@ -2776,6 +2777,7 @@ function Client.Subscribe(event_name, callback) end
 ---@overload fun(event_name: "LanguageChange", callback: fun(language: string)) @Called when the Client language changes
 ---@overload fun(event_name: "PackageLoad", callback: fun(package_name: string)) @Triggered when any package is loaded
 ---@overload fun(event_name: "PackageUnload", callback: fun(package_name: string)) @Triggered when any package is unloaded
+---@overload fun(event_name: "PostTick", callback: fun(delta_time: number)) @Called Every Frame after all ticks and the camera update. Do not abuse<br/><br/>Use it for what reads the camera of the current frame, like <code>Viewport.ProjectWorldToScreen()</code> or placing things on screen over other entities: in <code>Tick</code> the camera is still the one from the previous frame, so they lag one frame behind while the camera moves<br/><br/>Changes to the camera made here only take effect in the next frame, so camera manipulation still belongs in <code>Tick</code>
 ---@overload fun(event_name: "SpawnLocalPlayer", callback: fun(local_player: Player)) @Called when the local player spawns (just after the game has loaded)
 ---@overload fun(event_name: "Tick", callback: fun(delta_time: number)) @Called Every Frame. Do not abuse
 ---@overload fun(event_name: "ValueChange", callback: fun(key: string, value: any)) @Triggered when a Value is changed with <code>Client.SetValue()</code> or <code>Server.SetValue()</code> (for synced values)
