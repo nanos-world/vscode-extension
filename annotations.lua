@@ -643,7 +643,7 @@ function Assets.IsLoaded(asset_path, asset_type) end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/assets#static-function-loadasync">docs</a>
 ---
----Loads an Asset in the background, so spawning or attaching it later does not freeze the game<br/><br/>Entities and attached meshes load their assets right away when created, which can freeze the game for a moment when the asset is big or many are created at once (e.g. dressing several Characters with AddSkeletalMeshAttached).<br/><br/>The asset stays loaded and cached afterwards. Loading the same asset again while it is still loading waits for the same request. The callback always runs on a later tick, never inside this call, even when the asset was already loaded
+---Loads an Asset in the background, so spawning or attaching it later does not freeze the game<br/><br/>Preload assets before you need them to avoid stalls when spawning effects or waiting for attached meshes to appear. Attached meshes already load in the background, but preloading lets you control when to add them<br/><br/>The asset stays loaded and cached afterwards. Loading the same asset again while it is still loading waits for the same request. The callback always runs on a later tick, never inside this call, even when the asset was already loaded
 ---@param asset_path string @The asset reference in the format <code>asset-pack::AssetKey</code>
 ---@param asset_type AssetType @The Asset Type
 ---@param callback? function @Called when the asset finished loading (Default: nil)
@@ -5792,9 +5792,9 @@ Particle = {}
 ---Calls the original Particle Constructor. Call this from an inherited Class' <code>Constructor</code> through <code>self.Super:Constructor(...)</code>. See the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
----@param asset string @The asset to use
----@param auto_destroy? boolean @Whether to destroy it after it finishes playing (Default: true)
----@param auto_activate? boolean @Whether to start playing immediately (Default: true)
+---@param asset string @The Niagara or Cascade system to load asynchronously on the client
+---@param auto_destroy? boolean @Releases the entity after spawning and lets the effect finish independently. Set to <code>false</code> to keep the entity and receive <code>AssetLoad</code> reliably (Default: true)
+---@param auto_activate? boolean @Whether to start playing as soon as the system and its initial material parameters are ready (Default: true)
 ---@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
 function Particle:Constructor(location, rotation, asset, auto_destroy, auto_activate, spawn_mode) end
 
@@ -5841,9 +5841,16 @@ function Particle:Deactivate() end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/particle#function-isactive">docs</a>
 ---
----Returns if this Particle is active
----@return boolean @Whether this Particle is active
+---Returns the requested activation state, even while the system is loading
+---@return boolean @Whether the Particle has been requested to play
 function Particle:IsActive() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/particle#function-isassetloaded">docs</a>
+---
+---Checks whether the requested particle system loaded successfully. This does not wait for material or texture parameters
+---@return boolean @False while loading or if the requested system failed to load, even when the error effect is visible
+function Particle:IsAssetLoaded() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/particle#function-setparameterbool">docs</a>
@@ -5917,6 +5924,68 @@ function Particle:SetParameterMaterialFromWebUI(parameter, value) end
 ---@param value Vector @The Vector value
 function Particle:SetParameterVector(parameter, value) end
 
+
+---Subscribe to an event
+---@param event_name string @Name of the event to subscribe to
+---@param callback function @Function to call when the event is triggered
+---@return function @The callback function passed
+---@overload fun(event_name: "AssetLoad", callback: fun(self: Particle, success: boolean)): fun(self: Particle, success: boolean) @Triggered on the first tick after the particle system finishes loading, including cached systems. Set <code>auto_destroy</code> to <code>false</code> and subscribe immediately after construction. Material and texture parameters load independently
+---@overload fun(event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
+---@overload fun(event_name: "Destroy", callback: fun(self: Particle)): fun(self: Particle) @Triggered when an Entity is destroyed
+---@overload fun(event_name: "DimensionChange", callback: fun(self: Particle, old_dimension: integer, new_dimension: integer)): fun(self: Particle, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
+---@overload fun(event_name: "EnterWater", callback: fun(self: Particle)): fun(self: Particle) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(event_name: "LeaveWater", callback: fun(self: Particle)): fun(self: Particle) @Triggered when an Actor leaves a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(event_name: "NetworkAuthorityChange", callback: fun(self: Particle, is_network_authority: boolean)): fun(self: Particle, is_network_authority: boolean) @Triggered when the local Player gets/loses network authority over this actor
+---@overload fun(event_name: "Spawn", callback: fun(self: Particle)): fun(self: Particle) @Triggered when an Entity is spawned/created
+---@overload fun(event_name: "ValueChange", callback: fun(self: Particle, key: string, value: any)): fun(self: Particle, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
+function Particle.Subscribe(event_name, callback) end
+
+
+---Subscribe to an event
+---@param event_name string @Name of the event to subscribe to
+---@param callback function @Function to call when the event is triggered
+---@return function @The callback function passed
+---@overload fun(self: Particle, event_name: "AssetLoad", callback: fun(self: Particle, success: boolean)): fun(self: Particle, success: boolean) @Triggered on the first tick after the particle system finishes loading, including cached systems. Set <code>auto_destroy</code> to <code>false</code> and subscribe immediately after construction. Material and texture parameters load independently
+---@overload fun(self: Particle, event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
+---@overload fun(self: Particle, event_name: "Destroy", callback: fun(self: Particle)): fun(self: Particle) @Triggered when an Entity is destroyed
+---@overload fun(self: Particle, event_name: "DimensionChange", callback: fun(self: Particle, old_dimension: integer, new_dimension: integer)): fun(self: Particle, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
+---@overload fun(self: Particle, event_name: "EnterWater", callback: fun(self: Particle)): fun(self: Particle) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(self: Particle, event_name: "LeaveWater", callback: fun(self: Particle)): fun(self: Particle) @Triggered when an Actor leaves a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(self: Particle, event_name: "NetworkAuthorityChange", callback: fun(self: Particle, is_network_authority: boolean)): fun(self: Particle, is_network_authority: boolean) @Triggered when the local Player gets/loses network authority over this actor
+---@overload fun(self: Particle, event_name: "Spawn", callback: fun(self: Particle)): fun(self: Particle) @Triggered when an Entity is spawned/created
+---@overload fun(self: Particle, event_name: "ValueChange", callback: fun(self: Particle, key: string, value: any)): fun(self: Particle, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
+function Particle:Subscribe(event_name, callback) end
+
+---Unsubscribe from an event
+---@param event_name string @Name of the event to unsubscribe from
+---@param callback? function @Optional callback to unsubscribe (if no callback is passed then all callbacks in this Package will be unsubscribed from this event)
+---@overload fun(self: Particle, event_name: "AssetLoad", callback: fun(self: Particle, success: boolean)) @Triggered on the first tick after the particle system finishes loading, including cached systems. Set <code>auto_destroy</code> to <code>false</code> and subscribe immediately after construction. Material and texture parameters load independently
+---@overload fun(self: Particle, event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
+---@overload fun(self: Particle, event_name: "Destroy", callback: fun(self: Particle)) @Triggered when an Entity is destroyed
+---@overload fun(self: Particle, event_name: "DimensionChange", callback: fun(self: Particle, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
+---@overload fun(self: Particle, event_name: "EnterWater", callback: fun(self: Particle)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(self: Particle, event_name: "LeaveWater", callback: fun(self: Particle)) @Triggered when an Actor leaves a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(self: Particle, event_name: "NetworkAuthorityChange", callback: fun(self: Particle, is_network_authority: boolean)) @Triggered when the local Player gets/loses network authority over this actor
+---@overload fun(self: Particle, event_name: "Spawn", callback: fun(self: Particle)) @Triggered when an Entity is spawned/created
+---@overload fun(self: Particle, event_name: "ValueChange", callback: fun(self: Particle, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
+function Particle:Unsubscribe(event_name, callback) end
+
+
+---Unsubscribe from an event
+---@param event_name string @Name of the event to unsubscribe from
+---@param callback? function @Optional callback to unsubscribe (if no callback is passed then all callbacks in this Package will be unsubscribed from this event)
+---@overload fun(event_name: "AssetLoad", callback: fun(self: Particle, success: boolean)) @Triggered on the first tick after the particle system finishes loading, including cached systems. Set <code>auto_destroy</code> to <code>false</code> and subscribe immediately after construction. Material and texture parameters load independently
+---@overload fun(event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
+---@overload fun(event_name: "Destroy", callback: fun(self: Particle)) @Triggered when an Entity is destroyed
+---@overload fun(event_name: "DimensionChange", callback: fun(self: Particle, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
+---@overload fun(event_name: "EnterWater", callback: fun(self: Particle)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(event_name: "LeaveWater", callback: fun(self: Particle)) @Triggered when an Actor leaves a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(event_name: "NetworkAuthorityChange", callback: fun(self: Particle, is_network_authority: boolean)) @Triggered when the local Player gets/loses network authority over this actor
+---@overload fun(event_name: "Spawn", callback: fun(self: Particle)) @Triggered when an Entity is spawned/created
+---@overload fun(event_name: "ValueChange", callback: fun(self: Particle, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
+function Particle.Unsubscribe(event_name, callback) end
+
+
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn">docs</a>
 ---
@@ -5955,7 +6024,7 @@ function Pawn.GetPairs() end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-addskeletalmeshattached">docs</a>
 ---
----Attaches a Skeletal Mesh as master pose to this entity<br/><br/>Spawns and attaches a SkeletalMesh to this entity, the SkeletalMesh must have the same skeleton used by this Actor's mesh, and will follow all animations from it. Uses a custom ID to be used for removing/customizing it afterwards
+---Attaches a Skeletal Mesh as master pose to this entity<br/><br/>Spawns and attaches a SkeletalMesh to this entity, the SkeletalMesh must have the same skeleton used by this Actor's mesh, and will follow all animations from it. The client loads the mesh in the background if it is not cached. You can use its ID immediately to customize, replace or remove it. <code>GetSocketTransform</code> returns <code>nil</code> until the attachment is ready
 ---@param id string @Used further for removing or applying material settings on it
 ---@param skeletal_mesh_path string @Path to SkeletalMesh asset to attach
 ---@param socket? string @Bone socket to attach to. Pass empty string to attach to the root component (i.e. Capsule). Pass 'root' to attach to the root bone of the main skeletal mesh component (Default: "")
@@ -5970,7 +6039,7 @@ function Pawn:AddSkeletalMeshAttached(id, skeletal_mesh_path, socket, relative_l
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-addstaticmeshattached">docs</a>
 ---
----Attaches a Static Mesh to this entity<br/><br/>Spawns and attaches a StaticMesh to this entity in a Socket with a relative location and rotation. Uses a custom ID to be used for removing/customizing it afterwards
+---Attaches a Static Mesh to this entity<br/><br/>Spawns and attaches a StaticMesh to this entity in a Socket with a relative location and rotation. The client loads the mesh in the background if it is not cached. You can use its ID immediately to customize, replace or remove it. <code>GetSocketTransform</code> returns <code>nil</code> until the attachment is ready
 ---@param id string @Unique ID to assign to the StaticMesh
 ---@param static_mesh_path string @Path to StaticMesh asset to attach
 ---@param socket? string @Bone socket to attach to (Default: "")
@@ -6435,7 +6504,7 @@ function Pickable.GetPairs() end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pickable#function-addskeletalmeshattached">docs</a>
 ---
----Attaches a Skeletal Mesh as master pose to this entity<br/><br/>Spawns and attaches a SkeletalMesh to this entity, the SkeletalMesh must have the same skeleton used by this Actor's mesh, and will follow all animations from it. Uses a custom ID to be used for removing/customizing it afterwards
+---Attaches a Skeletal Mesh as master pose to this entity<br/><br/>Spawns and attaches a SkeletalMesh to this entity, the SkeletalMesh must have the same skeleton used by this Actor's mesh, and will follow all animations from it. The client loads the mesh in the background if it is not cached. You can use its ID immediately to customize, replace or remove it. <code>GetSocketTransform</code> returns <code>nil</code> until the attachment is ready
 ---@param id string @Used further for removing or applying material settings on it
 ---@param skeletal_mesh_path string @Path to SkeletalMesh asset to attach
 ---@param socket? string @Bone socket to attach to (Default: "")
@@ -6450,7 +6519,7 @@ function Pickable:AddSkeletalMeshAttached(id, skeletal_mesh_path, socket, relati
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pickable#function-addstaticmeshattached">docs</a>
 ---
----Attaches a Static Mesh to this entity<br/><br/>Spawns and attaches a StaticMesh to this Pickable in a Socket with a relative location and rotation. Uses a custom ID to be used for removing/customizing it afterwards
+---Attaches a Static Mesh to this entity<br/><br/>Spawns and attaches a StaticMesh to this Pickable in a Socket with a relative location and rotation. The client loads the mesh in the background if it is not cached. You can use its ID immediately to customize, replace or remove it. <code>GetSocketTransform</code> returns <code>nil</code> until the attachment is ready
 ---@param id string @Unique ID to assign to the StaticMesh
 ---@param static_mesh_path string @Path to StaticMesh asset to attach
 ---@param socket? string @Bone socket to attach to (Default: "")
@@ -7342,14 +7411,14 @@ function PostProcess.SetImageEffects(vignette_intensity, film_grain_intensity) e
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/postprocess#static-function-setlookuptable">docs</a>
 ---
----Set Post Process Lookup Table (LUT) Texture
+---Set Post Process Lookup Table (LUT) Texture<br/><br/>The texture loads in the background and is applied once it is ready. A later call or an empty path discards a texture still loading
 ---@param texture_path string @The new Post Process Lookup Table (LUT) Texture
 function PostProcess.SetLookupTable(texture_path) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/postprocess#static-function-setmaterial">docs</a>
 ---
----Sets a Post Process Material
+---Sets a Post Process Material<br/><br/>The material loads in the background and is applied once it is ready. If it fails to load, the error is logged instead of raised, and the current material is kept. A later call or <code>RemoveMaterial()</code> discards a material still loading
 ---@param material_path string @The Material Asset to set as Post Process
 function PostProcess.SetMaterial(material_path) end
 
@@ -7439,6 +7508,13 @@ function Prop:GetMassScale() end
 ---@return string @asset name
 function Prop:GetMesh() end
 
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/prop#function-isassetloaded">docs</a>
+---
+---Checks whether the current mesh has loaded successfully. Returns false while loading and when the error mesh is displayed
+---@return boolean @Whether the requested mesh is ready
+function Prop:IsAssetLoaded() end
+
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/prop#function-isonewayinteraction">docs</a>
 ---
@@ -7518,6 +7594,7 @@ function Prop:SetPhysicsDamping(linear_damping, angular_damping) end
 ---@param event_name string @Name of the event to subscribe to
 ---@param callback function @Function to call when the event is triggered
 ---@return function @The callback function passed
+---@overload fun(event_name: "AssetLoad", callback: fun(self: Prop, success: boolean)): fun(self: Prop, success: boolean) @Triggered on the first tick after the initial mesh or a replacement requested with <code>SetMesh()</code> finishes loading, including cached meshes. Replacing the mesh before the event fires discards the previous result
 ---@overload fun(event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(event_name: "Destroy", callback: fun(self: Prop)): fun(self: Prop) @Triggered when an Entity is destroyed
 ---@overload fun(event_name: "DimensionChange", callback: fun(self: Prop, old_dimension: integer, new_dimension: integer)): fun(self: Prop, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
@@ -7538,6 +7615,7 @@ function Prop.Subscribe(event_name, callback) end
 ---@param event_name string @Name of the event to subscribe to
 ---@param callback function @Function to call when the event is triggered
 ---@return function @The callback function passed
+---@overload fun(self: Prop, event_name: "AssetLoad", callback: fun(self: Prop, success: boolean)): fun(self: Prop, success: boolean) @Triggered on the first tick after the initial mesh or a replacement requested with <code>SetMesh()</code> finishes loading, including cached meshes. Replacing the mesh before the event fires discards the previous result
 ---@overload fun(self: Prop, event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(self: Prop, event_name: "Destroy", callback: fun(self: Prop)): fun(self: Prop) @Triggered when an Entity is destroyed
 ---@overload fun(self: Prop, event_name: "DimensionChange", callback: fun(self: Prop, old_dimension: integer, new_dimension: integer)): fun(self: Prop, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
@@ -7556,6 +7634,7 @@ function Prop:Subscribe(event_name, callback) end
 ---Unsubscribe from an event
 ---@param event_name string @Name of the event to unsubscribe from
 ---@param callback? function @Optional callback to unsubscribe (if no callback is passed then all callbacks in this Package will be unsubscribed from this event)
+---@overload fun(self: Prop, event_name: "AssetLoad", callback: fun(self: Prop, success: boolean)) @Triggered on the first tick after the initial mesh or a replacement requested with <code>SetMesh()</code> finishes loading, including cached meshes. Replacing the mesh before the event fires discards the previous result
 ---@overload fun(self: Prop, event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(self: Prop, event_name: "Destroy", callback: fun(self: Prop)) @Triggered when an Entity is destroyed
 ---@overload fun(self: Prop, event_name: "DimensionChange", callback: fun(self: Prop, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
@@ -7575,6 +7654,7 @@ function Prop:Unsubscribe(event_name, callback) end
 ---Unsubscribe from an event
 ---@param event_name string @Name of the event to unsubscribe from
 ---@param callback? function @Optional callback to unsubscribe (if no callback is passed then all callbacks in this Package will be unsubscribed from this event)
+---@overload fun(event_name: "AssetLoad", callback: fun(self: Prop, success: boolean)) @Triggered on the first tick after the initial mesh or a replacement requested with <code>SetMesh()</code> finishes loading, including cached meshes. Replacing the mesh before the event fires discards the previous result
 ---@overload fun(event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(event_name: "Destroy", callback: fun(self: Prop)) @Triggered when an Entity is destroyed
 ---@overload fun(event_name: "DimensionChange", callback: fun(self: Prop, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
@@ -8637,7 +8717,7 @@ Sound = {}
 ---
 ---Calls the original Sound Constructor. Call this from an inherited Class' <code>Constructor</code> through <code>self.Super:Constructor(...)</code>. See the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>
 ---@param location Vector @Only used if 3D sound
----@param asset string @The Sound Asset to load
+---@param asset string @The Sound asset or file to load asynchronously. You can attach and configure the Sound immediately. With <code>auto_play</code> enabled, playback starts once the audio is ready
 ---@param is_2d_sound? boolean @Whether to spawn it as 2D or 3D (Default: false)
 ---@param auto_destroy? boolean @Whether to destroy after finished playing (Default: true)
 ---@param sound_type? SoundType @Used to apply user's volume settings (Default: SoundType.SFX)
@@ -8699,7 +8779,7 @@ function Sound:FadeOut(fade_out_duration, fade_volume_level, destroy_after_fadeo
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/sound#function-getduration">docs</a>
 ---
----Gets the duration of the Sound
+---Gets the duration of the Sound in seconds<br/><br/>Calling this while loading blocks the game thread until the audio is ready or the load fails. To avoid waiting, check <code>IsAssetLoaded()</code> or call this from the <code>AssetLoad</code> event after a successful load
 ---@return number @Duration of the Sound
 function Sound:GetDuration() end
 
@@ -8760,16 +8840,23 @@ function Sound:GetVolume() end
 function Sound:Is2D() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/sound#function-isassetloaded">docs</a>
+---
+---Checks whether the Sound has loaded successfully without waiting for it
+---@return boolean @Whether the audio is ready for playback
+function Sound:IsAssetLoaded() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/sound#function-isplaying">docs</a>
 ---
----Gets if the sound is playing
+---Returns whether the Sound is playing. Returns false while loading
 ---@return boolean @Whether the sound is playing
 function Sound:IsPlaying() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/sound#function-play">docs</a>
 ---
----Starts the sound
+---Starts the Sound. While loading, the latest Play or FadeIn request determines how playback starts
 ---@param start_time? number @Seconds into the sound to start playing from (Default: 0.0)
 function Sound:Play(start_time) end
 
@@ -8836,15 +8923,77 @@ function Sound:SetVolume(new_volume) end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/sound#function-stop">docs</a>
 ---
----Stops the sound
+---Stops playback. While loading, this cancels pending playback, including automatic playback
 function Sound:Stop() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/sound#function-stopdelayed">docs</a>
 ---
----Stops the sound after the provided delay
+---Stops the Sound after the provided delay. If the delay expires while loading, pending playback never starts
 ---@param delay number @Seconds to wait before stopping
 function Sound:StopDelayed(delay) end
+
+
+---Subscribe to an event
+---@param event_name string @Name of the event to subscribe to
+---@param callback function @Function to call when the event is triggered
+---@return function @The callback function passed
+---@overload fun(event_name: "AssetLoad", callback: fun(self: Sound, success: boolean)): fun(self: Sound, success: boolean) @Triggered on the first tick after the audio finishes loading, including cached sounds. Subscribe immediately after construction to receive the result
+---@overload fun(event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
+---@overload fun(event_name: "Destroy", callback: fun(self: Sound)): fun(self: Sound) @Triggered when an Entity is destroyed
+---@overload fun(event_name: "DimensionChange", callback: fun(self: Sound, old_dimension: integer, new_dimension: integer)): fun(self: Sound, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
+---@overload fun(event_name: "EnterWater", callback: fun(self: Sound)): fun(self: Sound) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(event_name: "LeaveWater", callback: fun(self: Sound)): fun(self: Sound) @Triggered when an Actor leaves a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(event_name: "NetworkAuthorityChange", callback: fun(self: Sound, is_network_authority: boolean)): fun(self: Sound, is_network_authority: boolean) @Triggered when the local Player gets/loses network authority over this actor
+---@overload fun(event_name: "Spawn", callback: fun(self: Sound)): fun(self: Sound) @Triggered when an Entity is spawned/created
+---@overload fun(event_name: "ValueChange", callback: fun(self: Sound, key: string, value: any)): fun(self: Sound, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
+function Sound.Subscribe(event_name, callback) end
+
+
+---Subscribe to an event
+---@param event_name string @Name of the event to subscribe to
+---@param callback function @Function to call when the event is triggered
+---@return function @The callback function passed
+---@overload fun(self: Sound, event_name: "AssetLoad", callback: fun(self: Sound, success: boolean)): fun(self: Sound, success: boolean) @Triggered on the first tick after the audio finishes loading, including cached sounds. Subscribe immediately after construction to receive the result
+---@overload fun(self: Sound, event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
+---@overload fun(self: Sound, event_name: "Destroy", callback: fun(self: Sound)): fun(self: Sound) @Triggered when an Entity is destroyed
+---@overload fun(self: Sound, event_name: "DimensionChange", callback: fun(self: Sound, old_dimension: integer, new_dimension: integer)): fun(self: Sound, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
+---@overload fun(self: Sound, event_name: "EnterWater", callback: fun(self: Sound)): fun(self: Sound) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(self: Sound, event_name: "LeaveWater", callback: fun(self: Sound)): fun(self: Sound) @Triggered when an Actor leaves a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(self: Sound, event_name: "NetworkAuthorityChange", callback: fun(self: Sound, is_network_authority: boolean)): fun(self: Sound, is_network_authority: boolean) @Triggered when the local Player gets/loses network authority over this actor
+---@overload fun(self: Sound, event_name: "Spawn", callback: fun(self: Sound)): fun(self: Sound) @Triggered when an Entity is spawned/created
+---@overload fun(self: Sound, event_name: "ValueChange", callback: fun(self: Sound, key: string, value: any)): fun(self: Sound, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
+function Sound:Subscribe(event_name, callback) end
+
+---Unsubscribe from an event
+---@param event_name string @Name of the event to unsubscribe from
+---@param callback? function @Optional callback to unsubscribe (if no callback is passed then all callbacks in this Package will be unsubscribed from this event)
+---@overload fun(self: Sound, event_name: "AssetLoad", callback: fun(self: Sound, success: boolean)) @Triggered on the first tick after the audio finishes loading, including cached sounds. Subscribe immediately after construction to receive the result
+---@overload fun(self: Sound, event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
+---@overload fun(self: Sound, event_name: "Destroy", callback: fun(self: Sound)) @Triggered when an Entity is destroyed
+---@overload fun(self: Sound, event_name: "DimensionChange", callback: fun(self: Sound, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
+---@overload fun(self: Sound, event_name: "EnterWater", callback: fun(self: Sound)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(self: Sound, event_name: "LeaveWater", callback: fun(self: Sound)) @Triggered when an Actor leaves a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(self: Sound, event_name: "NetworkAuthorityChange", callback: fun(self: Sound, is_network_authority: boolean)) @Triggered when the local Player gets/loses network authority over this actor
+---@overload fun(self: Sound, event_name: "Spawn", callback: fun(self: Sound)) @Triggered when an Entity is spawned/created
+---@overload fun(self: Sound, event_name: "ValueChange", callback: fun(self: Sound, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
+function Sound:Unsubscribe(event_name, callback) end
+
+
+---Unsubscribe from an event
+---@param event_name string @Name of the event to unsubscribe from
+---@param callback? function @Optional callback to unsubscribe (if no callback is passed then all callbacks in this Package will be unsubscribed from this event)
+---@overload fun(event_name: "AssetLoad", callback: fun(self: Sound, success: boolean)) @Triggered on the first tick after the audio finishes loading, including cached sounds. Subscribe immediately after construction to receive the result
+---@overload fun(event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
+---@overload fun(event_name: "Destroy", callback: fun(self: Sound)) @Triggered when an Entity is destroyed
+---@overload fun(event_name: "DimensionChange", callback: fun(self: Sound, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
+---@overload fun(event_name: "EnterWater", callback: fun(self: Sound)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(event_name: "LeaveWater", callback: fun(self: Sound)) @Triggered when an Actor leaves a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(event_name: "NetworkAuthorityChange", callback: fun(self: Sound, is_network_authority: boolean)) @Triggered when the local Player gets/loses network authority over this actor
+---@overload fun(event_name: "Spawn", callback: fun(self: Sound)) @Triggered when an Entity is spawned/created
+---@overload fun(event_name: "ValueChange", callback: fun(self: Sound, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
+function Sound.Unsubscribe(event_name, callback) end
+
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/staticmesh">docs</a>
@@ -8902,6 +9051,13 @@ function StaticMesh.GetPairs() end
 function StaticMesh:GetMesh() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/staticmesh#function-isassetloaded">docs</a>
+---
+---Checks whether the current mesh has loaded successfully. Returns false while loading and when the error mesh is displayed
+---@return boolean @Whether the requested mesh is ready
+function StaticMesh:IsAssetLoaded() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/staticmesh#function-isfromlevel">docs</a>
 ---
 ---Gets if this StaticMesh is from the Level
@@ -8914,6 +9070,68 @@ function StaticMesh:IsFromLevel() end
 ---Changes the mesh in runtime
 ---@param static_mesh_asset string @asset
 function StaticMesh:SetMesh(static_mesh_asset) end
+
+
+---Subscribe to an event
+---@param event_name string @Name of the event to subscribe to
+---@param callback function @Function to call when the event is triggered
+---@return function @The callback function passed
+---@overload fun(event_name: "AssetLoad", callback: fun(self: StaticMesh, success: boolean)): fun(self: StaticMesh, success: boolean) @Triggered on the first tick after the initial mesh or a replacement requested with <code>SetMesh()</code> finishes loading, including cached meshes. Replacing the mesh before the event fires discards the previous result
+---@overload fun(event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
+---@overload fun(event_name: "Destroy", callback: fun(self: StaticMesh)): fun(self: StaticMesh) @Triggered when an Entity is destroyed
+---@overload fun(event_name: "DimensionChange", callback: fun(self: StaticMesh, old_dimension: integer, new_dimension: integer)): fun(self: StaticMesh, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
+---@overload fun(event_name: "EnterWater", callback: fun(self: StaticMesh)): fun(self: StaticMesh) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(event_name: "LeaveWater", callback: fun(self: StaticMesh)): fun(self: StaticMesh) @Triggered when an Actor leaves a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(event_name: "NetworkAuthorityChange", callback: fun(self: StaticMesh, is_network_authority: boolean)): fun(self: StaticMesh, is_network_authority: boolean) @Triggered when the local Player gets/loses network authority over this actor
+---@overload fun(event_name: "Spawn", callback: fun(self: StaticMesh)): fun(self: StaticMesh) @Triggered when an Entity is spawned/created
+---@overload fun(event_name: "ValueChange", callback: fun(self: StaticMesh, key: string, value: any)): fun(self: StaticMesh, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
+function StaticMesh.Subscribe(event_name, callback) end
+
+
+---Subscribe to an event
+---@param event_name string @Name of the event to subscribe to
+---@param callback function @Function to call when the event is triggered
+---@return function @The callback function passed
+---@overload fun(self: StaticMesh, event_name: "AssetLoad", callback: fun(self: StaticMesh, success: boolean)): fun(self: StaticMesh, success: boolean) @Triggered on the first tick after the initial mesh or a replacement requested with <code>SetMesh()</code> finishes loading, including cached meshes. Replacing the mesh before the event fires discards the previous result
+---@overload fun(self: StaticMesh, event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
+---@overload fun(self: StaticMesh, event_name: "Destroy", callback: fun(self: StaticMesh)): fun(self: StaticMesh) @Triggered when an Entity is destroyed
+---@overload fun(self: StaticMesh, event_name: "DimensionChange", callback: fun(self: StaticMesh, old_dimension: integer, new_dimension: integer)): fun(self: StaticMesh, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
+---@overload fun(self: StaticMesh, event_name: "EnterWater", callback: fun(self: StaticMesh)): fun(self: StaticMesh) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(self: StaticMesh, event_name: "LeaveWater", callback: fun(self: StaticMesh)): fun(self: StaticMesh) @Triggered when an Actor leaves a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(self: StaticMesh, event_name: "NetworkAuthorityChange", callback: fun(self: StaticMesh, is_network_authority: boolean)): fun(self: StaticMesh, is_network_authority: boolean) @Triggered when the local Player gets/loses network authority over this actor
+---@overload fun(self: StaticMesh, event_name: "Spawn", callback: fun(self: StaticMesh)): fun(self: StaticMesh) @Triggered when an Entity is spawned/created
+---@overload fun(self: StaticMesh, event_name: "ValueChange", callback: fun(self: StaticMesh, key: string, value: any)): fun(self: StaticMesh, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
+function StaticMesh:Subscribe(event_name, callback) end
+
+---Unsubscribe from an event
+---@param event_name string @Name of the event to unsubscribe from
+---@param callback? function @Optional callback to unsubscribe (if no callback is passed then all callbacks in this Package will be unsubscribed from this event)
+---@overload fun(self: StaticMesh, event_name: "AssetLoad", callback: fun(self: StaticMesh, success: boolean)) @Triggered on the first tick after the initial mesh or a replacement requested with <code>SetMesh()</code> finishes loading, including cached meshes. Replacing the mesh before the event fires discards the previous result
+---@overload fun(self: StaticMesh, event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
+---@overload fun(self: StaticMesh, event_name: "Destroy", callback: fun(self: StaticMesh)) @Triggered when an Entity is destroyed
+---@overload fun(self: StaticMesh, event_name: "DimensionChange", callback: fun(self: StaticMesh, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
+---@overload fun(self: StaticMesh, event_name: "EnterWater", callback: fun(self: StaticMesh)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(self: StaticMesh, event_name: "LeaveWater", callback: fun(self: StaticMesh)) @Triggered when an Actor leaves a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(self: StaticMesh, event_name: "NetworkAuthorityChange", callback: fun(self: StaticMesh, is_network_authority: boolean)) @Triggered when the local Player gets/loses network authority over this actor
+---@overload fun(self: StaticMesh, event_name: "Spawn", callback: fun(self: StaticMesh)) @Triggered when an Entity is spawned/created
+---@overload fun(self: StaticMesh, event_name: "ValueChange", callback: fun(self: StaticMesh, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
+function StaticMesh:Unsubscribe(event_name, callback) end
+
+
+---Unsubscribe from an event
+---@param event_name string @Name of the event to unsubscribe from
+---@param callback? function @Optional callback to unsubscribe (if no callback is passed then all callbacks in this Package will be unsubscribed from this event)
+---@overload fun(event_name: "AssetLoad", callback: fun(self: StaticMesh, success: boolean)) @Triggered on the first tick after the initial mesh or a replacement requested with <code>SetMesh()</code> finishes loading, including cached meshes. Replacing the mesh before the event fires discards the previous result
+---@overload fun(event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
+---@overload fun(event_name: "Destroy", callback: fun(self: StaticMesh)) @Triggered when an Entity is destroyed
+---@overload fun(event_name: "DimensionChange", callback: fun(self: StaticMesh, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
+---@overload fun(event_name: "EnterWater", callback: fun(self: StaticMesh)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(event_name: "LeaveWater", callback: fun(self: StaticMesh)) @Triggered when an Actor leaves a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
+---@overload fun(event_name: "NetworkAuthorityChange", callback: fun(self: StaticMesh, is_network_authority: boolean)) @Triggered when the local Player gets/loses network authority over this actor
+---@overload fun(event_name: "Spawn", callback: fun(self: StaticMesh)) @Triggered when an Entity is spawned/created
+---@overload fun(event_name: "ValueChange", callback: fun(self: StaticMesh, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
+function StaticMesh.Unsubscribe(event_name, callback) end
+
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/steam">docs</a>
@@ -9908,7 +10126,7 @@ function Vehicle.GetPairs() end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/vehicle#function-addskeletalmeshattached">docs</a>
 ---
----Attaches a Skeletal Mesh as master pose to this entity<br/><br/>Spawns and attaches a SkeletalMesh to this entity, the SkeletalMesh must have the same skeleton used by this Actor's mesh, and will follow all animations from it. Uses a custom ID to be used for removing/customizing it afterwards
+---Attaches a Skeletal Mesh as master pose to this entity<br/><br/>Spawns and attaches a SkeletalMesh to this entity, the SkeletalMesh must have the same skeleton used by this Actor's mesh, and will follow all animations from it. The client loads the mesh in the background if it is not cached. You can use its ID immediately to customize, replace or remove it. <code>GetSocketTransform</code> returns <code>nil</code> until the attachment is ready
 ---@param id string @Used further for removing or applying material settings on it
 ---@param skeletal_mesh_path string @Path to SkeletalMesh asset to attach
 ---@param socket? string @Bone socket to attach to (Default: "")
@@ -9923,7 +10141,7 @@ function Vehicle:AddSkeletalMeshAttached(id, skeletal_mesh_path, socket, relativ
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/vehicle#function-addstaticmeshattached">docs</a>
 ---
----Attaches a Static Mesh to this entity<br/><br/>Spawns and attaches a StaticMesh to this Vehicle in a Socket with a relative location and rotation. Uses a custom ID to be used for removing/customizing it afterwards
+---Attaches a Static Mesh to this entity<br/><br/>Spawns and attaches a StaticMesh to this Vehicle in a Socket with a relative location and rotation. The client loads the mesh in the background if it is not cached. You can use its ID immediately to customize, replace or remove it. <code>GetSocketTransform</code> returns <code>nil</code> until the attachment is ready
 ---@param id string @Unique ID to assign to the StaticMesh
 ---@param static_mesh_path string @Path to StaticMesh asset to attach
 ---@param socket? string @Bone socket to attach to (Default: "")
