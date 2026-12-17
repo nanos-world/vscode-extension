@@ -2610,6 +2610,13 @@ function Client.GetNearClipPlane() end
 function Client.GetPackages(package_type_filter) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/client#static-function-getserveruptime">docs</a>
+---
+---Gets the server clock: seconds since the server started, the same value <code>Server.GetUptime()</code> returns
+---@return number? @the server time in seconds
+function Client.GetServerUptime() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/client#static-function-getsettings">docs</a>
 ---
 ---Gets the local player's game Settings
@@ -8271,6 +8278,13 @@ function Server.GetTickRate() end
 function Server.GetTime() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-getuptime">docs</a>
+---
+---Gets the server clock: seconds since the server started, the same clock <code>Client.GetServerUptime()</code> returns on every client
+---@return number @the server time in seconds
+function Server.GetUptime() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/server#static-function-getvalue">docs</a>
 ---
 ---Gets a value given a key
@@ -11017,6 +11031,44 @@ function Viewport.Subscribe(event_name, callback) end
 function Viewport.Unsubscribe(event_name, callback) end
 
 
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/water">docs</a>
+---
+---Query the water surface and change the waves of the level's Water Bodies
+---@class Water
+Water = {}
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/water#static-function-getsurfaceinfo">docs</a>
+---
+---Gets the water surface above or below a location, waves included, the same surface the buoyancy floats on<br/><br/>Returns <code>nil</code> when there is no Water Body within 10 km above or below the location, or the location is inside a Water Body Exclusion Volume
+---@param location Vector @The location to query
+---@return { location: Vector, normal: Vector, velocity: Vector, depth: number, immersion_depth: number }? @The water surface information
+function Water.GetSurfaceInfo(location) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/water#static-function-getwavesettings">docs</a>
+---
+---Gets the wave settings of the first Water Body found<br/><br/>Only Water Bodies with Gerstner Waves using the default (simple) generator are considered. Returns <code>nil</code> when none is found
+---@param water_body_tag? string @Only considers Water Bodies with this Actor Tag (Default: nil)
+---@return table? @The wave settings, with the same keys as <code>SetWaveSettings</code>
+function Water.GetWaveSettings(water_body_tag) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/water#static-function-recomputewaves">docs</a>
+---
+---Regenerates the waves of the level's Water Bodies with Gerstner Waves, custom Blueprint generators included<br/><br/>Only needed for a custom wave generator made in Blueprint: change its variables, then call this to apply them (Blueprint cannot regenerate the waves). <code>SetWaveSettings</code> already does it for the default generator. Local to the client calling it
+---@param water_body_tag? string @Only regenerates Water Bodies with this Actor Tag (Default: nil)
+function Water.RecomputeWaves(water_body_tag) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/water#static-function-setwavesettings">docs</a>
+---
+---Changes the waves of the level's Water Bodies, only the keys passed are changed<br/><br/>The waves are regenerated at once, without a transition, and the visuals and the buoyancy change together. Only Water Bodies with Gerstner Waves using the default (simple) generator are affected. Water Bodies that use the same Water Waves Asset share their waves, so changing one changes all of them, tag or not.<br/><br/>This is local to the client calling it: call it on every client (for example from a Server event, also for players who join later) so everyone sees and floats on the same waves
+---@param settings { num_waves: integer, seed: integer, randomness: number, min_wavelength: number, max_wavelength: number, wavelength_falloff: number, min_amplitude: number, max_amplitude: number, amplitude_falloff: number, wind_angle: number, direction_spread: number, small_wave_steepness: number, large_wave_steepness: number, steepness_falloff: number } @The wave settings to change
+---@param water_body_tag? string @Only changes Water Bodies with this Actor Tag (Default: nil)
+function Water.SetWaveSettings(settings, water_body_tag) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/weapon">docs</a>
