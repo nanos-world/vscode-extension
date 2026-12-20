@@ -634,7 +634,7 @@ function Assets.GetStaticMeshes(asset_pack_path) end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/assets#static-function-isloaded">docs</a>
 ---
----Returns if an Asset is already loaded and cached<br/><br/>An Asset counts as loaded once an entity, an attached mesh or <code>Assets.LoadAsync</code> loaded it during this session, as the type it was loaded as
+---Returns if an Asset is currently loaded in memory<br/><br/>An Asset counts as loaded while something keeps it in memory: an entity or attached mesh using it, <code>Assets.LoadAsync</code>, the map or another asset referencing it. An Asset nothing uses anymore is unloaded a while after, except the ones loaded with <code>Assets.LoadAsync</code>
 ---@param asset_path string @The asset reference in the format <code>asset-pack::AssetKey</code>
 ---@param asset_type AssetType @The Asset Type
 ---@return boolean @If the asset is loaded
@@ -643,7 +643,7 @@ function Assets.IsLoaded(asset_path, asset_type) end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/assets#static-function-loadasync">docs</a>
 ---
----Loads an Asset in the background, so spawning or attaching it later does not freeze the game<br/><br/>Preload assets before you need them to avoid stalls when spawning effects or waiting for attached meshes to appear. Attached meshes already load in the background, but preloading lets you control when to add them<br/><br/>The asset stays loaded and cached afterwards. Loading the same asset again while it is still loading waits for the same request. The callback always runs on a later tick, never inside this call, even when the asset was already loaded
+---Loads an Asset in the background, so spawning or attaching it later does not freeze the game<br/><br/>Preload assets before you need them to avoid stalls when spawning effects or waiting for attached meshes to appear. Attached meshes already load in the background, but preloading lets you control when to add them<br/><br/>The asset stays loaded until disconnecting or <code>Assets.Unload</code>, even when nothing uses it. Loading the same asset again while it is still loading waits for the same request. The callback always runs on a later tick, never inside this call, even when the asset was already loaded
 ---@param asset_path string @The asset reference in the format <code>asset-pack::AssetKey</code>
 ---@param asset_type AssetType @The Asset Type
 ---@param callback? function @Called when the asset finished loading (Default: nil)
@@ -656,6 +656,23 @@ function Assets.LoadAsync(asset_path, asset_type, callback) end
 ---@param asset_path string @The Asset Key
 ---@param asset_type AssetType @The Asset Type
 function Assets.Precache(asset_path, asset_type) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/assets#static-function-unload">docs</a>
+---
+---Releases an Asset preloaded with <code>Assets.LoadAsync</code>, so it can be unloaded from memory<br/><br/>The asset is not unloaded right away: it is freed a while after, once nothing uses it anymore. An asset still in use (e.g. by a Character or an attached mesh) stays loaded until it is no longer used, so releasing it is always safe<br/><br/>Assets loaded by entities or attached meshes are already unloaded on their own when nothing uses them, only assets loaded with <code>Assets.LoadAsync</code> need this
+---@param asset_path string @The asset reference in the format <code>asset-pack::AssetKey</code>
+---@param asset_type AssetType @The Asset Type
+---@return boolean @If the asset was preloaded with <code>Assets.LoadAsync</code> and is now released
+function Assets.Unload(asset_path, asset_type) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/assets#static-function-unprecache">docs</a>
+---
+---Removes an Asset added with <code>Assets.Precache</code>, so the next Players joining no longer load it during their loading screen<br/><br/>Players already connected are not affected. An asset still used by a spawned entity keeps being loaded by joining Players, as the loading screen also loads the assets of every entity alive
+---@param asset_path string @The Asset Key
+---@return boolean @If the asset was precached and is now removed
+function Assets.Unprecache(asset_path) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/billboard">docs</a>
