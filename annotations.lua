@@ -69,10 +69,9 @@ function Actor:AddImpulse(impulse, velocity_change) end
 ---@param other Actor @Other actor to attach
 ---@param attachment_rule? AttachmentRule @How to attach (Default: AttachmentRule.SnapToTarget)
 ---@param bone_name? string @Which bone to attach to. If empty it will be attached to the Actor, otherwise to the Mesh at the bone/socket (Default: "")
----@param lifespan_when_detached? number @Seconds before destroying this Actor when detached, setting it to 0 will automatically destroy this actor when detached, setting it to 10 will destroy this after 10 seconds when detached (Default: -1)
----@param use_absolute_rotation? boolean @Whether to force attached object to use absolute rotation (will not follow parent) (Default: false)
+---@param options? { lifespan_when_detached: number, use_absolute_rotation: boolean } @Options, any key left out uses its default value (Default: nil)
 ---@return boolean @if it was attached successfully
-function Actor:AttachTo(other, attachment_rule, bone_name, lifespan_when_detached, use_absolute_rotation) end
+function Actor:AttachTo(other, attachment_rule, bone_name, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/authority-only.png" height="21"> <b>[Authority Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/actor#function-detach">docs</a>
@@ -681,7 +680,7 @@ function Assets.Unprecache(asset_path) end
 ---A Billboard is a 2D Material that will be rendered always facing the camera
 ---@class Billboard : Entity, Actor, Paintable
 ---@field Super Billboard @Access to the original/native Billboard methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, material_asset: string, size?: Vector2D, size_in_screen_space?: boolean): Billboard
+---@overload fun(location: Vector, material_asset: string, size?: Vector2D, options?: { size_in_screen_space: boolean }): Billboard
 Billboard = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
@@ -691,8 +690,8 @@ Billboard = {}
 ---@param location Vector @World location to spawn at
 ---@param material_asset string @The Material to render
 ---@param size? Vector2D @Half size of the Billboard, X is the width and Y the height (before 1.166.0 they were swapped). In units, or in screen space if size_in_screen_space is true (Default: Vector2D(32, 32))
----@param size_in_screen_space? boolean @Size is in Screen or World Space (Default: false)
-function Billboard:Constructor(location, material_asset, size, size_in_screen_space) end
+---@param options? { size_in_screen_space: boolean } @Spawn options (Default: nil)
+function Billboard:Constructor(location, material_asset, size, options) end
 
 ---A Class created from <code>Billboard.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Billboard.Inherited : Billboard
@@ -728,7 +727,7 @@ function Billboard.GetPairs() end
 ---A Blueprint Class allows spawning any Unreal Blueprint Actor in nanos world
 ---@class Blueprint : Entity, Actor, Paintable
 ---@field Super Blueprint @Access to the original/native Blueprint methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, blueprint_asset: string, collision_type?: CollisionType): Blueprint
+---@overload fun(location: Vector, rotation: Rotator, blueprint_asset: string, options?: { collision_type: CollisionType }): Blueprint
 Blueprint = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -738,8 +737,8 @@ Blueprint = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param blueprint_asset string @The Blueprint asset to spawn
----@param collision_type? CollisionType @Collision profile of this Actor (Default: CollisionType.Auto)
-function Blueprint:Constructor(location, rotation, blueprint_asset, collision_type) end
+---@param options? { collision_type: CollisionType } @Spawn options (Default: nil)
+function Blueprint:Constructor(location, rotation, blueprint_asset, options) end
 
 ---A Class created from <code>Blueprint.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Blueprint.Inherited : Blueprint
@@ -817,7 +816,7 @@ function Blueprint:UnbindBlueprintEventDispatcher(dispatcher_name, callback) end
 ---A Cable represents a Physics Constraint which joins two Actors with a rope-like visual representation between them
 ---@class Cable : Entity, Actor, Paintable
 ---@field Super Cable @Access to the original/native Cable methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, enable_visuals?: boolean, spawn_mode?: SpawnMode): Cable
+---@overload fun(location: Vector, options?: { enable_visuals: boolean, spawn_mode: SpawnMode }): Cable
 Cable = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -825,9 +824,8 @@ Cable = {}
 ---
 ---Calls the original Cable Constructor. Call this from an inherited Class' <code>Constructor</code> through <code>self.Super:Constructor(...)</code>. See the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>
 ---@param location Vector @World location to spawn at
----@param enable_visuals? boolean @Toggles the cable visuals (Default: true)
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function Cable:Constructor(location, enable_visuals, spawn_mode) end
+---@param options? { enable_visuals: boolean, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function Cable:Constructor(location, options) end
 
 ---A Class created from <code>Cable.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Cable.Inherited : Cable
@@ -889,6 +887,13 @@ function Cable:DetachEnd() end
 ---Detaches the Start of this Cable
 function Cable:DetachStart() end
 
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/cable#function-getangularlimits">docs</a>
+---
+---Gets the angular limits<br/><br/>Returns every setting, with the same keys SetAngularLimits takes, so it can be changed and passed back to SetAngularLimits
+---@return { swing_1_motion: ConstraintMotion, swing_2_motion: ConstraintMotion, twist_motion: ConstraintMotion, swing_1_limit: number, swing_2_limit: number, twist_limit: number } @Every setting
+function Cable:GetAngularLimits() end
+
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/cable#function-getattachedendto">docs</a>
 ---
@@ -903,6 +908,27 @@ function Cable:GetAttachedEndTo() end
 ---@return Actor? @Actor attached to Start
 function Cable:GetAttachedStartTo() end
 
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/cable#function-getlinearlimits">docs</a>
+---
+---Gets the linear limits<br/><br/>Returns every setting, with the same keys SetLinearLimits takes, so it can be changed and passed back to SetLinearLimits
+---@return { x_motion: ConstraintMotion, y_motion: ConstraintMotion, z_motion: ConstraintMotion, limit: number, restitution: number, use_soft_constraint: boolean, stiffness: number, damping: number } @Every setting
+function Cable:GetLinearLimits() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/cable#function-getlinearmotorpositionsettings">docs</a>
+---
+---Gets the linear motor position settings<br/><br/>Returns every setting, with the same keys SetLinearMotorPositionSettings takes, so it can be changed and passed back to SetLinearMotorPositionSettings
+---@return { enable_drive_x: boolean, enable_drive_y: boolean, enable_drive_z: boolean, strength: number, target: Vector } @Every setting
+function Cable:GetLinearMotorPositionSettings() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/cable#function-getlinearmotorvelocitysettings">docs</a>
+---
+---Gets the linear motor velocity settings<br/><br/>Returns every setting, with the same keys SetLinearMotorVelocitySettings takes, so it can be changed and passed back to SetLinearMotorVelocitySettings
+---@return { enable_drive_x: boolean, enable_drive_y: boolean, enable_drive_z: boolean, strength: number, target: Vector } @Every setting
+function Cable:GetLinearMotorVelocitySettings() end
+
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/cable#function-isvisible">docs</a>
 ---
@@ -914,13 +940,8 @@ function Cable:IsVisible() end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/cable#function-setangularlimits">docs</a>
 ---
 ---Sets the Physics Angular Limits of this cable
----@param swing_1_motion ConstraintMotion @Indicates whether the Swing1 limit is used
----@param swing_2_motion ConstraintMotion @Indicates whether the Swing2 limit is used
----@param twist_motion ConstraintMotion @Indicates whether the Twist limit is used
----@param swing_1_limit? number @Angle of movement along the XY plane. This defines the first symmetric angle of the cone (Default: 0)
----@param swing_2_limit? number @Angle of movement along the XZ plane. This defines the second symmetric angle of the cone (Default: 0)
----@param twist_limit? number @Symmetric angle of roll along the X-axis (Default: 0)
-function Cable:SetAngularLimits(swing_1_motion, swing_2_motion, twist_motion, swing_1_limit, swing_2_limit, twist_limit) end
+---@param settings { swing_1_motion: ConstraintMotion, swing_2_motion: ConstraintMotion, twist_motion: ConstraintMotion, swing_1_limit: number, swing_2_limit: number, twist_limit: number } @Settings to change, any key left out keeps its current value. The same keys GetAngularLimits returns
+function Cable:SetAngularLimits(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/cable#function-setangularmotorslerporientationsettings">docs</a>
@@ -982,37 +1003,22 @@ function Cable:SetForces(force, gravity_scale) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/cable#function-setlinearlimits">docs</a>
 ---
 ---Sets the Physics Linear Limits of this cable<br/><br/>If use_soft_constraint is enabled, then stiffness and damping will be used, otherwise restitution will be used.<br/><br/>Note: this method must be called before attaching any cable end
----@param x_motion ConstraintMotion @Indicates the linear constraint applied along the X-axis. Free implies no constraint at all. Locked implies no movement along X is allowed. Limited implies the distance in the joint along all active axes must be less than the Distance provided
----@param y_motion ConstraintMotion @Indicates the linear constraint applied along the Y-axis. Free implies no constraint at all. Locked implies no movement along Y is allowed. Limited implies the distance in the joint along all active axes must be less than the Distance provided
----@param z_motion ConstraintMotion @Indicates the linear constraint applied along theZX-axis. Free implies no constraint at all. Locked implies no movement along Z is allowed. Limited implies the distance in the joint along all active axes must be less than the Distance provided
----@param limit? number @The distance allowed between the two joint reference frames. Distance applies on all axes enabled (one axis means line, two axes implies circle, three axes implies sphere) (Default: 0)
----@param restitution? number @Controls the amount of bounce when the constraint is violated. A restitution value of 1 will bounce back with the same velocity the limit was hit. A value of 0 will stop dead (Default: 0)
----@param use_soft_constraint? boolean @Whether we want to use a soft constraint (spring) (Default: false)
----@param stiffness? number @Stiffness of the soft constraint. Only used when Soft Constraint is on (Default: 0)
----@param damping? number @Damping of the soft constraint. Only used when Soft Constraint is on (Default: 0)
-function Cable:SetLinearLimits(x_motion, y_motion, z_motion, limit, restitution, use_soft_constraint, stiffness, damping) end
+---@param settings { x_motion: ConstraintMotion, y_motion: ConstraintMotion, z_motion: ConstraintMotion, limit: number, restitution: number, use_soft_constraint: boolean, stiffness: number, damping: number } @Settings to change, any key left out keeps its current value. The same keys GetLinearLimits returns
+function Cable:SetLinearLimits(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/cable#function-setlinearmotorpositionsettings">docs</a>
 ---
 ---Sets which linear position drives are enabled and the target position
----@param enable_drive_x? boolean @Enable the linear position drive on X (Default: false)
----@param enable_drive_y? boolean @Enable the linear position drive on Y (Default: false)
----@param enable_drive_z? boolean @Enable the linear position drive on Z (Default: false)
----@param strength? number @Positional strength for the drive (stiffness) (Default: 0)
----@param target? Vector @Target position (Default: Vector(0, 0, 0))
-function Cable:SetLinearMotorPositionSettings(enable_drive_x, enable_drive_y, enable_drive_z, strength, target) end
+---@param settings { enable_drive_x: boolean, enable_drive_y: boolean, enable_drive_z: boolean, strength: number, target: Vector } @Settings to change, any key left out keeps its current value. The same keys GetLinearMotorPositionSettings returns
+function Cable:SetLinearMotorPositionSettings(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/cable#function-setlinearmotorvelocitysettings">docs</a>
 ---
 ---Sets which linear velocity drives are enabled and the target velocity
----@param enable_drive_x? boolean @Enable the linear velocity drive on X (Default: false)
----@param enable_drive_y? boolean @Enable the linear velocity drive on Y (Default: false)
----@param enable_drive_z? boolean @Enable the linear velocity drive on Z (Default: false)
----@param strength? number @Velocity strength of the drive (damping) (Default: 0)
----@param target? Vector @Target velocity (Default: Vector(0, 0, 0))
-function Cable:SetLinearMotorVelocitySettings(enable_drive_x, enable_drive_y, enable_drive_z, strength, target) end
+---@param settings { enable_drive_x: boolean, enable_drive_y: boolean, enable_drive_z: boolean, strength: number, target: Vector } @Settings to change, any key left out keeps its current value. The same keys GetLinearMotorVelocitySettings returns
+function Cable:SetLinearMotorVelocitySettings(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/cable#function-setphysicsconstraintsettings">docs</a>
@@ -1044,22 +1050,15 @@ function Cable:SetVisibility(is_visible) end
 ---Canvas is an entity which you can draw onto it
 ---@class Canvas : Entity
 ---@field Super Canvas @Access to the original/native Canvas methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(is_visible?: boolean, clear_color?: Color, auto_repaint_rate?: number, should_clear_before_update?: boolean, auto_resize?: boolean, width?: integer, height?: integer, screen_position?: Vector2D): Canvas
+---@overload fun(options?: { is_visible: boolean, clear_color: Color, auto_repaint_rate: number, should_clear_before_update: boolean, auto_resize: boolean, width: integer, height: integer, screen_position: Vector2D }): Canvas
 Canvas = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/canvas#constructor-default-constructor">docs</a>
 ---
 ---Calls the original Canvas Constructor. Call this from an inherited Class' <code>Constructor</code> through <code>self.Super:Constructor(...)</code>. See the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>
----@param is_visible? boolean @Whether to draw it on screen (Default: true)
----@param clear_color? Color @Color to clear with (background color) (Default: Color.TRANSPARENT)
----@param auto_repaint_rate? number @Rate to auto repaint (call Update event), pass 0 for every frame, -1 to disable (Default: -1)
----@param should_clear_before_update? boolean @Whether to clear with Clear Color before updates (Default: true)
----@param auto_resize? boolean @Auto resize with screen's size (Default: true)
----@param width? integer @If not using auto_resize (Default: 0)
----@param height? integer @If not using auto_resize (Default: 0)
----@param screen_position? Vector2D @If not using auto_resize, offset when drawing to screen (Default: Vector2D(0, 0))
-function Canvas:Constructor(is_visible, clear_color, auto_repaint_rate, should_clear_before_update, auto_resize, width, height, screen_position) end
+---@param options? { is_visible: boolean, clear_color: Color, auto_repaint_rate: number, should_clear_before_update: boolean, auto_resize: boolean, width: integer, height: integer, screen_position: Vector2D } @Spawn options (Default: nil)
+function Canvas:Constructor(options) end
 
 ---A Class created from <code>Canvas.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Canvas.Inherited : Canvas
@@ -1317,7 +1316,7 @@ function Canvas.Unsubscribe(event_name, callback) end
 ---Characters represents Actors which can be possessed, can move and interact with world. They are the default Skeletal Mesh Character built for nanos world
 ---@class Character : Entity, Actor, Paintable, Damageable, Pawn
 ---@field Super Character @Access to the original/native Character methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, skeletal_mesh_asset: string, collision_type?: CollisionType, gravity_enabled?: boolean, max_health?: integer, death_sound?: string, pain_sound?: string, spawn_mode?: SpawnMode): Character
+---@overload fun(location: Vector, rotation: Rotator, skeletal_mesh_asset?: string, options?: { collision_type: CollisionType, gravity_enabled: boolean, max_health: integer, death_sound: string, pain_sound: string, spawn_mode: SpawnMode }): Character
 Character = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -1326,14 +1325,9 @@ Character = {}
 ---Calls the original Character Constructor. Call this from an inherited Class' <code>Constructor</code> through <code>self.Super:Constructor(...)</code>. See the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
----@param skeletal_mesh_asset string @The Skeletal Mesh asset to use
----@param collision_type? CollisionType @Collision profile of this Actor (Default: CollisionType.Auto)
----@param gravity_enabled? boolean @Whether gravity affects this Actor (Default: true)
----@param max_health? integer @Current / Max Health (Default: 100)
----@param death_sound? string @Played when Character dies, pass an empty string for no sound (Default: nanos-world::A_Male_01_Death)
----@param pain_sound? string @Played when Character takes damage, pass an empty string for no sound (Default: nanos-world::A_Male_01_Pain)
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function Character:Constructor(location, rotation, skeletal_mesh_asset, collision_type, gravity_enabled, max_health, death_sound, pain_sound, spawn_mode) end
+---@param skeletal_mesh_asset? string @The Skeletal Mesh asset to use (Default: nanos-world::SK_Mannequin)
+---@param options? { collision_type: CollisionType, gravity_enabled: boolean, max_health: integer, death_sound: string, pain_sound: string, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function Character:Constructor(location, rotation, skeletal_mesh_asset, options) end
 
 ---A Class created from <code>Character.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Character.Inherited : Character
@@ -1375,6 +1369,13 @@ function Character:Drop() end
 ---@param vehicle Vehicle @The Vehicle
 ---@param seat? integer @Seat index to enter, 0 is the driver seat (Default: 0)
 function Character:EnterVehicle(vehicle, seat) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/character#function-getaccelerationsettings">docs</a>
+---
+---Gets the acceleration settings<br/><br/>Returns every setting, with the same keys SetAccelerationSettings takes, so it can be changed and passed back to SetAccelerationSettings
+---@return { walking: integer, parachuting: integer, skydiving: integer, falling: integer, swimming: integer, swimming_surface: integer, flying: integer } @Every setting
+function Character:GetAccelerationSettings() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/character#function-getcameramode">docs</a>
@@ -1487,6 +1488,14 @@ function Character:GetGrabbedProp() end
 ---Gets the Impact Damage taken when being run over
 ---@return integer @The Impact Damage
 function Character:GetImpactDamageTaken() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/character#function-getphysicalanimationsettings">docs</a>
+---
+---Gets the physical animation settings of a bone<br/><br/>Returns every setting, with the same keys SetPhysicalAnimationSettings takes, so it can be changed and passed back to SetPhysicalAnimationSettings
+---@param bone string @The body we will be driving
+---@return { include_self: boolean, is_local_simulation: boolean, orientation_strength: number, angular_velocity_strength: number, position_strength: number, velocity_strength: number, max_linear_force: number, max_angular_force: number }? @Every setting, or nil if none was set
+function Character:GetPhysicalAnimationSettings(bone) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/character#function-getpicked">docs</a>
@@ -1619,12 +1628,8 @@ function Character:PickUp(pickable) end
 ---Plays an Animation Montage on this character
 ---@param animation_path string @The Animation asset to play
 ---@param slot_type? AnimationSlotType @Which part of the body plays the animation (Default: AnimationSlotType.FullBody)
----@param loop_indefinitely? boolean @Whether to keep looping until stopped (Default: false)
----@param blend_in_time? number @Seconds to blend into the animation (Default: 0.25)
----@param blend_out_time? number @Pass it -1 to disable auto blend out and keep the animation running in last pose forever (Default: 0.25)
----@param play_rate? number @Speed multiplier of the animation (Default: 1.0)
----@param stop_all_montages? boolean @Stops all running Montages from the same Group (Default: false)
-function Character:PlayAnimation(animation_path, slot_type, loop_indefinitely, blend_in_time, blend_out_time, play_rate, stop_all_montages) end
+---@param options? { loop_indefinitely: boolean, blend_in_time: number, blend_out_time: number, play_rate: number, stop_all_montages: boolean } @Options, any key left out uses its default value (Default: nil)
+function Character:PlayAnimation(animation_path, slot_type, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/character#function-resetphysicalanimationsettings">docs</a>
@@ -1636,14 +1641,8 @@ function Character:ResetPhysicalAnimationSettings() end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/character#function-setaccelerationsettings">docs</a>
 ---
 ---Sets the Movement Max Acceleration of this Character
----@param walking? integer @Max acceleration while walking (Default: 768)
----@param parachuting? integer @Max acceleration while parachuting (Default: 512)
----@param skydiving? integer @Max acceleration while skydiving (Default: 768)
----@param falling? integer @Max air control acceleration while falling (Default: 128)
----@param swimming? integer @Max acceleration while swimming underwater (Default: 256)
----@param swimming_surface? integer @Max acceleration while swimming on the surface (Default: 256)
----@param flying? integer @Max acceleration while flying (Default: 1024)
-function Character:SetAccelerationSettings(walking, parachuting, skydiving, falling, swimming, swimming_surface, flying) end
+---@param settings { walking: integer, parachuting: integer, skydiving: integer, falling: integer, swimming: integer, swimming_surface: integer, flying: integer } @Settings to change, any key left out keeps its current value. The same keys GetAccelerationSettings returns
+function Character:SetAccelerationSettings(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/character#function-setaircontrol">docs</a>
@@ -1837,15 +1836,8 @@ function Character:SetParachuteTexture(texture) end
 ---
 ---Applies the physical animation settings to the body given
 ---@param bone string @The body we will be driving
----@param include_self boolean @Whether to modify the given body
----@param is_local_simulation boolean @Whether the drive targets are in world space or local
----@param orientation_strength? number @The strength used to correct orientation error (Default: 0)
----@param angular_velocity_strength? number @The strength used to correct angular velocity error (Default: 0)
----@param position_strength? number @The strength used to correct linear position error. Only used for non-local simulation (Default: 0)
----@param velocity_strength? number @The strength used to correct linear velocity error. Only used for non-local simulation (Default: 0)
----@param max_linear_force? number @The max force used to correct linear errors (Default: 0)
----@param max_angular_force? number @The max force used to correct angular errors (Default: 0)
-function Character:SetPhysicalAnimationSettings(bone, include_self, is_local_simulation, orientation_strength, angular_velocity_strength, position_strength, velocity_strength, max_linear_force, max_angular_force) end
+---@param settings { include_self: boolean, is_local_simulation: boolean, orientation_strength: number, angular_velocity_strength: number, position_strength: number, velocity_strength: number, max_linear_force: number, max_angular_force: number } @Settings to change, any key left out keeps its current value. The same keys GetPhysicalAnimationSettings returns
+function Character:SetPhysicalAnimationSettings(bone, settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/character#function-setphysicsasset">docs</a>
@@ -2134,7 +2126,7 @@ function Character.Unsubscribe(event_name, callback) end
 ---CharacterSimple is a simpler Character implementation with basic Movement implementation. Aimed for custom NPCs or basic Pawns
 ---@class CharacterSimple : Entity, Actor, Paintable, Damageable, Pawn
 ---@field Super CharacterSimple @Access to the original/native CharacterSimple methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, mesh: string|string, custom_animation_blueprint?: string, collision_type?: CollisionType, gravity_enabled?: boolean, spawn_mode?: SpawnMode): CharacterSimple
+---@overload fun(location: Vector, rotation: Rotator, mesh: string|string, options?: { custom_animation_blueprint: string, collision_type: CollisionType, gravity_enabled: boolean, spawn_mode: SpawnMode }): CharacterSimple
 CharacterSimple = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -2144,11 +2136,8 @@ CharacterSimple = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param mesh string|string @The Skeletal or Static Mesh asset
----@param custom_animation_blueprint? string @Animation Blueprint to drive the Skeletal Mesh animations (Default: "")
----@param collision_type? CollisionType @Collision profile of this Actor (Default: CollisionType.Auto)
----@param gravity_enabled? boolean @Whether gravity affects this Actor (Default: true)
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function CharacterSimple:Constructor(location, rotation, mesh, custom_animation_blueprint, collision_type, gravity_enabled, spawn_mode) end
+---@param options? { custom_animation_blueprint: string, collision_type: CollisionType, gravity_enabled: boolean, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function CharacterSimple:Constructor(location, rotation, mesh, options) end
 
 ---A Class created from <code>CharacterSimple.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class CharacterSimple.Inherited : CharacterSimple
@@ -2204,6 +2193,13 @@ function CharacterSimple:CallAnimationBlueprintEvent(event_name, ...) end
 function CharacterSimple:GetAnimationBlueprintPropertyValue(property_name) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/charactersimple#function-getspringarmsettings">docs</a>
+---
+---Gets the spring arm settings<br/><br/>Returns every setting, with the same keys SetSpringArmSettings takes, so it can be changed and passed back to SetSpringArmSettings
+---@return { relative_location: Vector, target_arm_length: number, socket_offset: Vector, enable_camera_lag: boolean, camera_lag_speed: number, camera_lag_max_distance: number } @Every setting
+function CharacterSimple:GetSpringArmSettings() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/charactersimple#function-iscrouching">docs</a>
 ---
 ---Gets if this Character is crouching
@@ -2216,12 +2212,8 @@ function CharacterSimple:IsCrouching() end
 ---Plays an Animation Montage on this character
 ---@param animation_path string @The Animation asset to play
 ---@param slot_name? string @The Animation Slot to play it on (Default: "")
----@param loop_indefinitely? boolean @Whether to keep looping until stopped (Default: false)
----@param blend_in_time? number @Seconds to blend into the animation (Default: 0.25)
----@param blend_out_time? number @Pass it -1 to disable auto blend out and keep the animation running in last pose forever (Default: 0.25)
----@param play_rate? number @Speed multiplier of the animation (Default: 1.0)
----@param stop_all_montages? boolean @Stops all running Montages from the same Group (Default: false)
-function CharacterSimple:PlayAnimation(animation_path, slot_name, loop_indefinitely, blend_in_time, blend_out_time, play_rate, stop_all_montages) end
+---@param options? { loop_indefinitely: boolean, blend_in_time: number, blend_out_time: number, play_rate: number, stop_all_montages: boolean } @Options, any key left out uses its default value (Default: nil)
+function CharacterSimple:PlayAnimation(animation_path, slot_name, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/authority-only.png" height="21"> <b>[Authority Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/charactersimple#function-setaircontrol">docs</a>
@@ -2307,13 +2299,8 @@ function CharacterSimple:SetSpeedSettings(max_walk_speed, max_walk_speed_crouche
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/charactersimple#function-setspringarmsettings">docs</a>
 ---
 ---Sets the Spring Arm Settings of this Character
----@param relative_location? Vector @Pass nil to use default as capsule height * 1.8 (Default: Vector(0, 0, -1))
----@param target_arm_length? number @Distance from the camera to the Character, in units (Default: 300.0)
----@param socket_offset? Vector @Offset of the camera at the end of the arm (Default: Vector(0, 0, 0))
----@param enable_camera_lag? boolean @Whether the camera smoothly lags behind the Character (Default: true)
----@param camera_lag_speed? number @How fast the camera catches up when lagging (Default: 15.0)
----@param camera_lag_max_distance? number @Max distance the camera can lag behind (Default: 1.0)
-function CharacterSimple:SetSpringArmSettings(relative_location, target_arm_length, socket_offset, enable_camera_lag, camera_lag_speed, camera_lag_max_distance) end
+---@param settings { relative_location: Vector, target_arm_length: number, socket_offset: Vector, enable_camera_lag: boolean, camera_lag_speed: number, camera_lag_max_distance: number } @Settings to change, any key left out keeps its current value. The same keys GetSpringArmSettings returns
+function CharacterSimple:SetSpringArmSettings(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/charactersimple#function-unbindanimationblueprinteventdispatcher">docs</a>
@@ -2476,14 +2463,8 @@ function Chat.SendMessage(player, message) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/chat#static-function-setconfiguration">docs</a>
 ---
 ---Configures the Chat visuals and position
----@param screen_location? Vector2D @Screen location, or the left and top offsets when the anchors are stretched (Default: Vector2D(-25, 0))
----@param size? Vector2D @Size, or the right and bottom offsets when the anchors are stretched (Default: Vector2D(600, 250))
----@param anchors_min? Vector2D @Min anchor, from (0, 0) top-left to (1, 1) bottom-right (Default: Vector2D(1, 0.5))
----@param anchors_max? Vector2D @Max anchor, from (0, 0) top-left to (1, 1) bottom-right (Default: Vector2D(1, 0.5))
----@param alignment? Vector2D @Pivot of the chat, (0.5, 0.5) is the center (Default: Vector2D(1, 0.5))
----@param justify? boolean @Whether the text is justified (Default: true)
----@param show_scrollbar? boolean @Whether to show the scrollbar (Default: true)
-function Chat.SetConfiguration(screen_location, size, anchors_min, anchors_max, alignment, justify, show_scrollbar) end
+---@param options? { screen_location: Vector2D, size: Vector2D, anchors_min: Vector2D, anchors_max: Vector2D, alignment: Vector2D, justify: boolean, show_scrollbar: boolean } @Options, any key left out uses its default value (Default: nil)
+function Chat.SetConfiguration(options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/chat#static-function-setvisibility">docs</a>
@@ -2684,20 +2665,8 @@ function Client.OpenEscapeMenu(open_settings) end
 ---Shakes the local camera with a procedural noise or wave, optionally attenuated by the distance from the camera to a location<br/><br/><code>CameraShakeType.Noise</code> is a smooth random tremor, different every time, good for explosions and rumble. <code>CameraShakeType.Wave</code> moves each axis back and forth in a regular wave, and as it starts from zero by default it always kicks the camera to the same side first, good for recoil and impacts.<br/><br/>Without a <code>location</code> the shake plays at full strength. With one, it is at full strength inside <code>inner_radius</code> and fades to nothing at <code>outer_radius</code>, measured once when the shake starts. Use a <code>duration</code> of 0 to shake until <code>StopCameraShakes</code> is called.
 ---@param type CameraShakeType @The kind of movement
 ---@param duration number @Duration in seconds, 0 or less to shake until stopped
----@param location_amplitude Vector @How much the camera moves on each of its local axes (X is forward)
----@param rotation_amplitude Rotator @How much the camera rotates on each axis, in degrees
----@param location_frequency? Vector @How fast each location axis moves. Cycles per second for Wave (Default: Vector(10, 10, 10))
----@param rotation_frequency? Rotator @How fast each rotation axis moves. Cycles per second for Wave (Default: Rotator(10, 10, 10))
----@param blend_in_time? number @Time in seconds to reach the full shake (Default: 0.1)
----@param blend_out_time? number @Time in seconds to fade the shake out at the end (Default: 0.2)
----@param fov_amplitude? number @How much the FOV changes, in degrees (Default: 0)
----@param fov_frequency? number @How fast the FOV changes. Cycles per second for Wave (Default: 10)
----@param random_start? boolean @Wave only: starts each axis at a random point of the wave instead of zero. Noise always starts random (Default: false)
----@param location? Vector @The epicenter of the shake. Leave it out to shake at full strength (Default: nil)
----@param inner_radius? number @Cameras inside this radius of the location get the full shake (Default: 0)
----@param outer_radius? number @Cameras outside this radius of the location are not affected (Default: 2000)
----@param falloff? number @Exponent of the fade between the inner and outer radius, 1 is linear (Default: 1)
-function Client.PlayCameraShake(type, duration, location_amplitude, rotation_amplitude, location_frequency, rotation_frequency, blend_in_time, blend_out_time, fov_amplitude, fov_frequency, random_start, location, inner_radius, outer_radius, falloff) end
+---@param options? { location_amplitude: Vector, rotation_amplitude: Rotator, location_frequency: Vector, rotation_frequency: Rotator, blend_in_time: number, blend_out_time: number, fov_amplitude: number, fov_frequency: number, random_start: boolean, location: Vector, inner_radius: number, outer_radius: number, falloff: number } @Options, any key left out uses its default value (Default: nil)
+function Client.PlayCameraShake(type, duration, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/client#static-function-setdebugenabled">docs</a>
@@ -3388,7 +3357,7 @@ function Debug.ProfileZone(name, callback) end
 ---Decals are Materials that are projected onto meshes in your level, including Static Meshes and Skeletal Meshes
 ---@class Decal : Entity, Actor, Paintable
 ---@field Super Decal @Access to the original/native Decal methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, material_asset: string, size?: Vector, lifespan?: number, fade_screen_size?: number): Decal
+---@overload fun(location: Vector, rotation: Rotator, material_asset: string, size?: Vector, options?: { lifespan: number, fade_screen_size: number }): Decal
 Decal = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
@@ -3399,9 +3368,8 @@ Decal = {}
 ---@param rotation Rotator @World rotation to spawn with
 ---@param material_asset string @Material Asset
 ---@param size? Vector @Size of the Decal (Default: Vector(128, 256, 256))
----@param lifespan? number @Time until automatically destroyed in seconds (Default: 60)
----@param fade_screen_size? number @Size percentage in screen to fade out (Default: 0.01)
-function Decal:Constructor(location, rotation, material_asset, size, lifespan, fade_screen_size) end
+---@param options? { lifespan: number, fade_screen_size: number } @Spawn options (Default: nil)
+function Decal:Constructor(location, rotation, material_asset, size, options) end
 
 ---A Class created from <code>Decal.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Decal.Inherited : Decal
@@ -3472,12 +3440,8 @@ function Discord.Initialize(client_id) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/discord#static-function-setactivity">docs</a>
 ---
 ---Communicates with Discord and sets a custom user status
----@param state string @First line of the status
----@param details string @Second line of the status
----@param large_image string @Asset key of the large image, configured in your Discord application
----@param large_text string @Tooltip of the large image
----@param reset_time? boolean @Whether or not to reset current activity elapsed time (Default: false)
-function Discord.SetActivity(state, details, large_image, large_text, reset_time) end
+---@param options? { state: string, details: string, large_image: string, large_text: string, reset_time: boolean } @Options, any key left out uses its default value (Default: nil)
+function Discord.SetActivity(options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/entity">docs</a>
@@ -4250,7 +4214,7 @@ function Gizmo.Unsubscribe(event_name, callback) end
 ---Grenades are Pickables which Characters can grab and throw. It explodes after X seconds after thrown, causing damage around
 ---@class Grenade : Entity, Actor, Paintable, Pickable
 ---@field Super Grenade @Access to the original/native Grenade methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, static_mesh_asset?: string, explosion_particles?: string, explosion_sound?: string, collision_type?: CollisionType, gravity_enabled?: boolean, spawn_mode?: SpawnMode): Grenade
+---@overload fun(location: Vector, rotation: Rotator, static_mesh_asset?: string, options?: { explosion_particles: string, explosion_sound: string, collision_type: CollisionType, gravity_enabled: boolean, spawn_mode: SpawnMode }): Grenade
 Grenade = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -4260,12 +4224,8 @@ Grenade = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param static_mesh_asset? string @The Static Mesh asset to use (Default: nanos-world::SM_Grenade_G67)
----@param explosion_particles? string @Particle spawned when exploding (Default: nanos-world::P_Grenade_Special)
----@param explosion_sound? string @Sound played when exploding (Default: nanos-world::A_Explosion_Large)
----@param collision_type? CollisionType @Collision profile of this Actor (Default: CollisionType.Auto)
----@param gravity_enabled? boolean @Whether gravity affects this Actor (Default: true)
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function Grenade:Constructor(location, rotation, static_mesh_asset, explosion_particles, explosion_sound, collision_type, gravity_enabled, spawn_mode) end
+---@param options? { explosion_particles: string, explosion_sound: string, collision_type: CollisionType, gravity_enabled: boolean, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function Grenade:Constructor(location, rotation, static_mesh_asset, options) end
 
 ---A Class created from <code>Grenade.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Grenade.Inherited : Grenade
@@ -4307,6 +4267,13 @@ function Grenade:Explode(instigator) end
 ---Gets the max damage, applied within the inner radius
 ---@return number @The base damage
 function Grenade:GetBaseDamage() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/grenade#function-getdamage">docs</a>
+---
+---Gets the damage settings<br/><br/>Returns every setting, with the same keys SetDamage takes, so it can be changed and passed back to SetDamage
+---@return { base_damage: integer, minimum_damage: integer, damage_inner_radius: integer, damage_outer_radius: integer, damage_falloff: number } @Every setting
+function Grenade:GetDamage() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/grenade#function-getdamagefalloff">docs</a>
@@ -4354,12 +4321,8 @@ function Grenade:GetTimeToExplode() end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/grenade#function-setdamage">docs</a>
 ---
 ---Sets Damage parameters of this Grenade
----@param base_damage? integer @Max damage when inner radius (Default: 90)
----@param minimum_damage? integer @Min damage when outer radius (Default: 0)
----@param damage_inner_radius? integer @Radius which damage will be 100% (Default: 200)
----@param damage_outer_radius? integer @Radius which damage will be interpolated through falloff (Default: 1000)
----@param damage_falloff? number @Lerp function between Max and Min damage (Default: 1)
-function Grenade:SetDamage(base_damage, minimum_damage, damage_inner_radius, damage_outer_radius, damage_falloff) end
+---@param settings { base_damage: integer, minimum_damage: integer, damage_inner_radius: integer, damage_outer_radius: integer, damage_falloff: number } @Settings to change, any key left out keeps its current value. The same keys GetDamage returns
+function Grenade:SetDamage(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/grenade#function-setthrowforce">docs</a>
@@ -4480,11 +4443,9 @@ HTTP = {}
 ---@param endpoint? string @The endpoint (Default: "")
 ---@param method? HTTPMethod @The HTTP Method to be used (Default: HTTPMethod.GET)
 ---@param data? string @Payload (Default: "")
----@param content_type? string @The <a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Common_types'>Content Type</a> to be used (Default: application/json)
----@param compress? boolean @Whether or not to compress the content with gzip (Default: false)
----@param headers? table @The <a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers'>Headers</a> to be used (Default: {})
+---@param options? { content_type: string, compress: boolean, headers: table } @Options, any key left out uses its default value (Default: nil)
 ---@return { Status: integer, Data: string, Headers: table } @Table with the response <code>Status</code>, <code>Data</code> and <code>Headers</code>
-function HTTP.Request(uri, endpoint, method, data, content_type, compress, headers) end
+function HTTP.Request(uri, endpoint, method, data, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/http#static-function-requestasync">docs</a>
@@ -4494,11 +4455,9 @@ function HTTP.Request(uri, endpoint, method, data, content_type, compress, heade
 ---@param endpoint? string @The endpoint (Default: "")
 ---@param method? HTTPMethod @The HTTP Method to be used (Default: HTTPMethod.GET)
 ---@param data? string @Payload (Default: "")
----@param content_type? string @The <a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Common_types'>Content Type</a> to be used (Default: application/json)
----@param compress? boolean @Whether or not to compress the content with gzip (Default: false)
----@param headers? table @The <a href='https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers'>Headers</a> to be used (Default: {})
+---@param options? { content_type: string, compress: boolean, headers: table } @Options, any key left out uses its default value (Default: nil)
 ---@param callback? function @The result (Default: nil)
-function HTTP.RequestAsync(uri, endpoint, method, data, content_type, compress, headers, callback) end
+function HTTP.RequestAsync(uri, endpoint, method, data, options, callback) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/http#static-function-setconnectiontimeout">docs</a>
@@ -4721,7 +4680,7 @@ function Input.Unsubscribe(event_name, callback) end
 ---An Instanced Static Mesh entity allows spawning a mesh that can have multiple instances efficiently rendered
 ---@class InstancedStaticMesh : Entity, Actor, Paintable
 ---@field Super InstancedStaticMesh @Access to the original/native InstancedStaticMesh methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, static_mesh_asset: string, collision_type?: CollisionType, instances?: { Location: Vector, Rotation: Rotator, Scale: Vector }, spawn_mode?: SpawnMode): InstancedStaticMesh
+---@overload fun(location: Vector, rotation: Rotator, static_mesh_asset: string, options?: { collision_type: CollisionType, instances: table, spawn_mode: SpawnMode }): InstancedStaticMesh
 InstancedStaticMesh = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -4731,10 +4690,8 @@ InstancedStaticMesh = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param static_mesh_asset string @The Static Mesh asset to use
----@param collision_type? CollisionType @Collision profile of this Actor (Default: CollisionType.Auto)
----@param instances? { Location: Vector, Rotation: Rotator, Scale: Vector } @Array with initial instances (Default: {})
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function InstancedStaticMesh:Constructor(location, rotation, static_mesh_asset, collision_type, instances, spawn_mode) end
+---@param options? { collision_type: CollisionType, instances: table, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function InstancedStaticMesh:Constructor(location, rotation, static_mesh_asset, options) end
 
 ---A Class created from <code>InstancedStaticMesh.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class InstancedStaticMesh.Inherited : InstancedStaticMesh
@@ -4932,7 +4889,7 @@ function Level.Unsubscribe(event_name, callback) end
 ---A Light represents a Lighting source
 ---@class Light : Entity, Actor
 ---@field Super Light @Access to the original/native Light methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation?: Rotator, color?: Color, light_type?: LightType, intensity?: number, attenuation_radius?: number, cone_angle?: number, inner_cone_angle_percent?: number, max_draw_distance?: number, use_inverse_squared_falloff?: boolean, cast_shadows?: boolean, visible?: boolean, source_radius?: number, spawn_mode?: SpawnMode): Light
+---@overload fun(location: Vector, rotation?: Rotator, options?: { color: Color, light_type: LightType, intensity: number, attenuation_radius: number, cone_angle: number, inner_cone_angle_percent: number, max_draw_distance: number, use_inverse_squared_falloff: boolean, cast_shadows: boolean, visible: boolean, source_radius: number, spawn_mode: SpawnMode }): Light
 Light = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -4941,19 +4898,8 @@ Light = {}
 ---Calls the original Light Constructor. Call this from an inherited Class' <code>Constructor</code> through <code>self.Super:Constructor(...)</code>. See the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>
 ---@param location Vector @World location to spawn at
 ---@param rotation? Rotator @Relevant only for Rect and Spot LightTypes (Default: Rotator(0, 0, 0))
----@param color? Color @Color of the light (Default: Color(1, 1, 1))
----@param light_type? LightType @Point, Spot or Rect (Default: LightType.Point)
----@param intensity? number @Brightness of the light (Default: 30)
----@param attenuation_radius? number @Distance the light reaches (Default: 250)
----@param cone_angle? number @Relevant only for Spot LightType (Default: 44)
----@param inner_cone_angle_percent? number @Inner Cone Angle Percent (Relevant only for Spot LightType) (0-1) (Default: 0)
----@param max_draw_distance? number @Max Draw Distance (Good for performance) - 0 for infinite (Default: 10000)
----@param use_inverse_squared_falloff? boolean @Whether to use physically based inverse squared distance falloff, where Attenuation Radius is only clamping the light's contribution. (Spot and Point types only) (Default: true)
----@param cast_shadows? boolean @Whether the light casts shadows (Default: true)
----@param visible? boolean @Whether the light starts visible (Default: true)
----@param source_radius? number @Radius of light source shape. (Spot and Point types only) (Default: 2)
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function Light:Constructor(location, rotation, color, light_type, intensity, attenuation_radius, cone_angle, inner_cone_angle_percent, max_draw_distance, use_inverse_squared_falloff, cast_shadows, visible, source_radius, spawn_mode) end
+---@param options? { color: Color, light_type: LightType, intensity: number, attenuation_radius: number, cone_angle: number, inner_cone_angle_percent: number, max_draw_distance: number, use_inverse_squared_falloff: boolean, cast_shadows: boolean, visible: boolean, source_radius: number, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function Light:Constructor(location, rotation, options) end
 
 ---A Class created from <code>Light.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Light.Inherited : Light
@@ -5076,7 +5022,7 @@ function Matrix:TransformVector(vector) end
 ---A Melee represents an Entity which can be Pickable by a Character and can be used to melee attack, Characters can hold it with hands with pre-defined handling modes
 ---@class Melee : Entity, Actor, Paintable, Pickable
 ---@field Super Melee @Access to the original/native Melee methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, asset: string, collision_type?: CollisionType, gravity_enabled?: boolean, handling_mode?: HandlingMode, crosshair_material?: string, can_use?: boolean, spawn_mode?: SpawnMode): Melee
+---@overload fun(location: Vector, rotation: Rotator, asset: string, options?: { collision_type: CollisionType, gravity_enabled: boolean, handling_mode: HandlingMode, crosshair_material: string, can_use: boolean, spawn_mode: SpawnMode }): Melee
 Melee = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -5086,13 +5032,8 @@ Melee = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param asset string @The asset to use
----@param collision_type? CollisionType @Collision profile of this Actor (Default: CollisionType.Auto)
----@param gravity_enabled? boolean @Whether gravity affects this Actor (Default: true)
----@param handling_mode? HandlingMode @How the Character holds it (Default: HandlingMode.Torch)
----@param crosshair_material? string @Material of the crosshair (Default: "")
----@param can_use? boolean @Whether it can be used (attack) when picked up (Default: true)
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function Melee:Constructor(location, rotation, asset, collision_type, gravity_enabled, handling_mode, crosshair_material, can_use, spawn_mode) end
+---@param options? { collision_type: CollisionType, gravity_enabled: boolean, handling_mode: HandlingMode, crosshair_material: string, can_use: boolean, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function Melee:Constructor(location, rotation, asset, options) end
 
 ---A Class created from <code>Melee.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Melee.Inherited : Melee
@@ -5807,7 +5748,7 @@ function Paintable:SetPhysicalMaterial(physical_material_path) end
 ---Class to spawn Particle Systems used to create effects in the world
 ---@class Particle : Entity, Actor
 ---@field Super Particle @Access to the original/native Particle methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, asset: string, auto_destroy?: boolean, auto_activate?: boolean, spawn_mode?: SpawnMode): Particle
+---@overload fun(location: Vector, rotation: Rotator, asset: string, options?: { auto_destroy: boolean, auto_activate: boolean, spawn_mode: SpawnMode }): Particle
 Particle = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -5817,10 +5758,8 @@ Particle = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param asset string @The Niagara or Cascade system to load asynchronously on the client
----@param auto_destroy? boolean @Releases the entity after spawning and lets the effect finish independently. Set to <code>false</code> to keep the entity and receive <code>AssetLoad</code> reliably (Default: true)
----@param auto_activate? boolean @Whether to start playing as soon as the system and its initial material parameters are ready (Default: true)
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function Particle:Constructor(location, rotation, asset, auto_destroy, auto_activate, spawn_mode) end
+---@param options? { auto_destroy: boolean, auto_activate: boolean, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function Particle:Constructor(location, rotation, asset, options) end
 
 ---A Class created from <code>Particle.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Particle.Inherited : Particle
@@ -6052,13 +5991,8 @@ function Pawn.GetPairs() end
 ---@param id string @Used further for removing or applying material settings on it
 ---@param skeletal_mesh_path string @Path to SkeletalMesh asset to attach
 ---@param socket? string @Bone socket to attach to. Pass empty string to attach to the root component (i.e. Capsule). Pass 'root' to attach to the root bone of the main skeletal mesh component (Default: "")
----@param relative_location? Vector @Relative location (Default: Vector(0, 0, 0))
----@param relative_rotation? Rotator @Relative rotation (Default: Rotator(0, 0, 0))
----@param use_parent_bounds? boolean @If true, this component uses its parents bounds when attached. This can be a significant optimization with many components attached together (Default: true)
----@param use_base_leader_pose_component? boolean @If true, this component will use the base leader pose component for copying its animation (Default: true)
----@param animation_path? string @Path to Animation asset to play on the Skeletal Mesh attached (Default: "")
----@param attachable_id? string @Optionally attaches this to another attached skeletal mesh (instead of attaching to the root component) (Default: "")
-function Pawn:AddSkeletalMeshAttached(id, skeletal_mesh_path, socket, relative_location, relative_rotation, use_parent_bounds, use_base_leader_pose_component, animation_path, attachable_id) end
+---@param options? { relative_location: Vector, relative_rotation: Rotator, use_parent_bounds: boolean, use_base_leader_pose_component: boolean, animation_path: string, attachable_id: string } @Options, any key left out uses its default value (Default: nil)
+function Pawn:AddSkeletalMeshAttached(id, skeletal_mesh_path, socket, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-addstaticmeshattached">docs</a>
@@ -6067,11 +6001,8 @@ function Pawn:AddSkeletalMeshAttached(id, skeletal_mesh_path, socket, relative_l
 ---@param id string @Unique ID to assign to the StaticMesh
 ---@param static_mesh_path string @Path to StaticMesh asset to attach
 ---@param socket? string @Bone socket to attach to (Default: "")
----@param relative_location? Vector @Relative location (Default: Vector(0, 0, 0))
----@param relative_rotation? Rotator @Relative rotation (Default: Rotator(0, 0, 0))
----@param use_parent_bounds? boolean @If true, this component uses its parents bounds when attached. This can be a significant optimization with many components attached together (Default: true)
----@param attachable_id? string @Optionally attaches this to another attached static mesh (instead of attaching to the root component) (Default: "")
-function Pawn:AddStaticMeshAttached(id, static_mesh_path, socket, relative_location, relative_rotation, use_parent_bounds, attachable_id) end
+---@param options? { relative_location: Vector, relative_rotation: Rotator, use_parent_bounds: boolean, attachable_id: string } @Options, any key left out uses its default value (Default: nil)
+function Pawn:AddStaticMeshAttached(id, static_mesh_path, socket, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-clearmorphtargets">docs</a>
@@ -6084,11 +6015,8 @@ function Pawn:ClearMorphTargets() end
 ---
 ---AI: Makes this Pawn follow another actor<br/><br/>Triggers event <a href='/docs/scripting-reference/classes/base-classes/pawn#event-movecomplete'>MoveComplete</a>
 ---@param actor Actor @Actor to follow
----@param acceptance_radius? number @Radius to consider success (Default: 50)
----@param stop_on_succeed? boolean @Whether to stop when reaching the target (Default: false)
----@param stop_on_fail? boolean @Whether to stop when failed to reach the target (Default: false)
----@param update_rate? number @How often to recalculate the AI path (Default: 0.25)
-function Pawn:Follow(actor, acceptance_radius, stop_on_succeed, stop_on_fail, update_rate) end
+---@param options? { acceptance_radius: number, stop_on_succeed: boolean, stop_on_fail: boolean, update_rate: number } @Options, any key left out uses its default value (Default: nil)
+function Pawn:Follow(actor, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-getallmorphtargetnames">docs</a>
@@ -6110,6 +6038,13 @@ function Pawn:GetAllSkeletalMeshAttached() end
 ---Gets all Static Meshes attached to this entity
 ---@return string[] @the key as the Attached ID, and the value as the Asset Path
 function Pawn:GetAllStaticMeshAttached() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/authority-only.png" height="21"> <b>[Authority Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-getbrakingsettings">docs</a>
+---
+---Gets the braking settings<br/><br/>Returns every setting, with the same keys SetBrakingSettings takes, so it can be changed and passed back to SetBrakingSettings
+---@return { ground_friction: number, braking_friction_factor: number, braking_walking: integer, braking_flying: integer, braking_swimming: integer, braking_falling: integer } @Every setting
+function Pawn:GetBrakingSettings() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-getcancrouch">docs</a>
@@ -6270,13 +6205,8 @@ function Pawn:SetAIStopWithBraking(enabled) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-setbrakingsettings">docs</a>
 ---
 ---Sets the Movement Braking Settings of this Pawn
----@param ground_friction? number @Friction applied when walking on the ground (Default: 2)
----@param braking_friction_factor? number @Multiplier of the friction applied when braking (Default: 2)
----@param braking_walking? integer @Deceleration when walking without input (Default: 96)
----@param braking_flying? integer @Deceleration when flying without input (Default: 3000)
----@param braking_swimming? integer @Deceleration when swimming without input (Default: 10)
----@param braking_falling? integer @Horizontal deceleration when falling without input (Default: 0)
-function Pawn:SetBrakingSettings(ground_friction, braking_friction_factor, braking_walking, braking_flying, braking_swimming, braking_falling) end
+---@param settings { ground_friction: number, braking_friction_factor: number, braking_walking: integer, braking_flying: integer, braking_swimming: integer, braking_falling: integer } @Settings to change, any key left out keeps its current value. The same keys GetBrakingSettings returns
+function Pawn:SetBrakingSettings(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/authority-only.png" height="21"> <b>[Authority Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-setcancrouch">docs</a>
@@ -6532,13 +6462,8 @@ function Pickable.GetPairs() end
 ---@param id string @Used further for removing or applying material settings on it
 ---@param skeletal_mesh_path string @Path to SkeletalMesh asset to attach
 ---@param socket? string @Bone socket to attach to (Default: "")
----@param relative_location? Vector @Relative location (Default: Vector(0, 0, 0))
----@param relative_rotation? Rotator @Relative rotation (Default: Rotator(0, 0, 0))
----@param use_parent_bounds? boolean @If true, this component uses its parents bounds when attached. This can be a significant optimization with many components attached together (Default: true)
----@param use_base_leader_pose_component? boolean @If true, this component will use the base leader pose component for copying its animation (Default: true)
----@param animation_path? string @Path to Animation asset to play on the Skeletal Mesh attached (Default: "")
----@param attachable_id? string @Optionally attaches this to another attached skeletal mesh (instead of attaching to the root component) (Default: "")
-function Pickable:AddSkeletalMeshAttached(id, skeletal_mesh_path, socket, relative_location, relative_rotation, use_parent_bounds, use_base_leader_pose_component, animation_path, attachable_id) end
+---@param options? { relative_location: Vector, relative_rotation: Rotator, use_parent_bounds: boolean, use_base_leader_pose_component: boolean, animation_path: string, attachable_id: string } @Options, any key left out uses its default value (Default: nil)
+function Pickable:AddSkeletalMeshAttached(id, skeletal_mesh_path, socket, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pickable#function-addstaticmeshattached">docs</a>
@@ -6547,11 +6472,8 @@ function Pickable:AddSkeletalMeshAttached(id, skeletal_mesh_path, socket, relati
 ---@param id string @Unique ID to assign to the StaticMesh
 ---@param static_mesh_path string @Path to StaticMesh asset to attach
 ---@param socket? string @Bone socket to attach to (Default: "")
----@param relative_location? Vector @Relative location (Default: Vector(0, 0, 0))
----@param relative_rotation? Rotator @Relative rotation (Default: Rotator(0, 0, 0))
----@param use_parent_bounds? boolean @If true, this component uses its parents bounds when attached. This can be a significant optimization with many components attached together (Default: true)
----@param attachable_id? string @Optionally attaches this to another attached static mesh (instead of attaching to the root component) (Default: "")
-function Pickable:AddStaticMeshAttached(id, static_mesh_path, socket, relative_location, relative_rotation, use_parent_bounds, attachable_id) end
+---@param options? { relative_location: Vector, relative_rotation: Rotator, use_parent_bounds: boolean, attachable_id: string } @Options, any key left out uses its default value (Default: nil)
+function Pickable:AddStaticMeshAttached(id, static_mesh_path, socket, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pickable#function-getallskeletalmeshattached">docs</a>
@@ -7243,9 +7165,8 @@ function Player:Spectate(player, blend_speed) end
 ---@param to_alpha number @Alpha at which to finish the fade
 ---@param duration number @How long the fade should take, in seconds
 ---@param to_color Color @Color to fade to/from
----@param should_fade_audio? boolean @True to fade audio volume along with the alpha of the solid color (Default: false)
----@param hold_when_finished? boolean @True for fade to hold at the ToAlpha until explicitly stopped (e.g. with StopCameraFade) (Default: false)
-function Player:StartCameraFade(from_alpha, to_alpha, duration, to_color, should_fade_audio, hold_when_finished) end
+---@param options? { should_fade_audio: boolean, hold_when_finished: boolean } @Options, any key left out uses its default value (Default: nil)
+function Player:StartCameraFade(from_alpha, to_alpha, duration, to_color, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/player#function-stopcamerafade">docs</a>
@@ -7371,23 +7292,15 @@ function PostProcess.SetChromaticAberration(intensity, start_offset) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/postprocess#static-function-setexposure">docs</a>
 ---
 ---Set Post Process Exposure Settings
----@param exposure_compensation? number @Exposure bias, in EV (Default: 1)
----@param min_ev100? number @Min auto exposure brightness, in EV100 (Default: -10)
----@param max_ev100? number @Max auto exposure brightness, in EV100 (Default: 20)
----@param low_percent? number @Histogram low percentage used by auto exposure (Default: 10)
----@param high_percent? number @Histogram high percentage used by auto exposure (Default: 90)
-function PostProcess.SetExposure(exposure_compensation, min_ev100, max_ev100, low_percent, high_percent) end
+---@param options? { exposure_compensation: number, min_ev100: number, max_ev100: number, low_percent: number, high_percent: number } @Options, any key left out uses its default value (Default: nil)
+function PostProcess.SetExposure(options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/postprocess#static-function-setfilm">docs</a>
 ---
 ---Set Post Process Film Settings
----@param slope? number @Steepness of the tonemapper S-curve (Default: 0.8)
----@param toe? number @Adjusts the dark tones (Default: 0.55)
----@param shoulder? number @Adjusts the bright tones (Default: 0.26)
----@param black_clip? number @Where the dark tones clip (Default: 0)
----@param white_clip? number @Where the bright tones clip (Default: 0.3)
-function PostProcess.SetFilm(slope, toe, shoulder, black_clip, white_clip) end
+---@param options? { slope: number, toe: number, shoulder: number, black_clip: number, white_clip: number } @Options, any key left out uses its default value (Default: nil)
+function PostProcess.SetFilm(options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/postprocess#static-function-setglobalcontrast">docs</a>
@@ -7453,7 +7366,7 @@ function PostProcess.SetMaterial(material_path) end
 ---A Prop represents a Dynamic Mesh which can be spawned in the world, can be grabbed around by characters and have physics
 ---@class Prop : Entity, Actor, Paintable
 ---@field Super Prop @Access to the original/native Prop methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, asset: string, collision_type?: CollisionType, gravity_enabled?: boolean, grab_mode?: GrabMode, ccd_mode?: CCDMode, spawn_mode?: SpawnMode): Prop
+---@overload fun(location: Vector, rotation: Rotator, asset: string, options?: { collision_type: CollisionType, gravity_enabled: boolean, grab_mode: GrabMode, ccd_mode: CCDMode, spawn_mode: SpawnMode }): Prop
 Prop = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -7463,12 +7376,8 @@ Prop = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param asset string @The asset to use
----@param collision_type? CollisionType @Setting <code>CollisionType.Auto</code> will make it automatically switch between <b>Normal</b> and <b>IgnoreOnlyPawn</b> if they are smaller than radius <b>40</b> units (Default: CollisionType.Auto)
----@param gravity_enabled? boolean @Whether gravity affects this Actor (Default: true)
----@param grab_mode? GrabMode @Whether or not the Prop can be grabbed (Default: GrabMode.Auto)
----@param ccd_mode? CCDMode @Whether or not the Prop should have CCD enabled (disabling it may cause Props passing through objects if it's kinda small). It's smart to force it disabled on 'visual only' props (Default: CCDMode.Auto)
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function Prop:Constructor(location, rotation, asset, collision_type, gravity_enabled, grab_mode, ccd_mode, spawn_mode) end
+---@param options? { collision_type: CollisionType, gravity_enabled: boolean, grab_mode: GrabMode, ccd_mode: CCDMode, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function Prop:Constructor(location, rotation, asset, options) end
 
 ---A Class created from <code>Prop.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Prop.Inherited : Prop
@@ -7882,7 +7791,7 @@ function Rotator:UnrotateVector(vector) end
 ---Scene Capture is an Actor which captures a fully dynamic image of the scene into a Texture. It captures the scene from its view frustum, stores that view as an image, which is then used within a Material
 ---@class SceneCapture : Entity, Actor
 ---@field Super SceneCapture @Access to the original/native SceneCapture methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location?: Vector, rotation?: Rotator, width?: integer, height?: integer, render_rate?: number, view_distance?: number, fov_angle?: number, enable_distance_optimization?: boolean): SceneCapture
+---@overload fun(location?: Vector, rotation?: Rotator, options?: { width: integer, height: integer, render_rate: number, view_distance: number, fov_angle: number, enable_distance_optimization: boolean }): SceneCapture
 SceneCapture = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
@@ -7891,13 +7800,8 @@ SceneCapture = {}
 ---Calls the original SceneCapture Constructor. Call this from an inherited Class' <code>Constructor</code> through <code>self.Super:Constructor(...)</code>. See the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>
 ---@param location? Vector @Location (Default: Vector(0, 0, 0))
 ---@param rotation? Rotator @Rotation (Default: Rotator(0, 0, 0))
----@param width? integer @Width of the generated Texture (max is 4096) (Default: 128)
----@param height? integer @Height of the generated Texture (max is 4096) (Default: 128)
----@param render_rate? number @Render Rate (how frequent is the capture) - pass it -1 to disable auto-rendering, 0 to capture every frame (Default: 0.033)
----@param view_distance? number @Maximum distance of capturing (Default: 5000)
----@param fov_angle? number @FOV (Default: 90)
----@param enable_distance_optimization? boolean @Reduces the rendering frequency if the entities with this Material are too far or not visible. Disable it to always render at the render_rate (Default: true)
-function SceneCapture:Constructor(location, rotation, width, height, render_rate, view_distance, fov_angle, enable_distance_optimization) end
+---@param options? { width: integer, height: integer, render_rate: number, view_distance: number, fov_angle: number, enable_distance_optimization: boolean } @Spawn options (Default: nil)
+function SceneCapture:Constructor(location, rotation, options) end
 
 ---A Class created from <code>SceneCapture.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class SceneCapture.Inherited : SceneCapture
@@ -8735,32 +8639,23 @@ function Sky.Spawn(spawn_weather, find_existing) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/sound">docs</a>
----<b>Constructors:</b> <a href="https://docs.nanos-world.com/docs/scripting-reference/classes/sound#constructor-default-constructor">Default Constructor</a>
+---<b>Constructors:</b> <a href="https://docs.nanos-world.com/docs/scripting-reference/classes/sound#constructor-2d-constructor">2D Constructor</a>, <a href="https://docs.nanos-world.com/docs/scripting-reference/classes/sound#constructor-3d-constructor">3D Constructor</a>
 ---
 ---Class for playing in-game 2D and 3D sounds
 ---@class Sound : Entity, Actor
 ---@field Super Sound @Access to the original/native Sound methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, asset: string, is_2d_sound?: boolean, auto_destroy?: boolean, sound_type?: SoundType, volume?: number, pitch?: number, inner_radius?: number, falloff_distance?: number, attenuation_function?: AttenuationFunction, keep_playing_when_silent?: boolean, loop_mode?: SoundLoopMode, auto_play?: boolean): Sound
+---@overload fun(asset: string, options?: { auto_destroy: boolean, sound_type: SoundType, volume: number, pitch: number, loop_mode: SoundLoopMode, auto_play: boolean }): Sound
+---@overload fun(location: Vector, asset: string, options?: { auto_destroy: boolean, sound_type: SoundType, volume: number, pitch: number, loop_mode: SoundLoopMode, auto_play: boolean, inner_radius: number, falloff_distance: number, attenuation_function: AttenuationFunction, keep_playing_when_silent: boolean }): Sound
 Sound = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
----<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/sound#constructor-default-constructor">docs</a>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/sound#constructor-2d-constructor">docs</a>
 ---
----Calls the original Sound Constructor. Call this from an inherited Class' <code>Constructor</code> through <code>self.Super:Constructor(...)</code>. See the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>
----@param location Vector @Only used if 3D sound
----@param asset string @The Sound asset or file to load asynchronously. You can attach and configure the Sound immediately. With <code>auto_play</code> enabled, playback starts once the audio is ready
----@param is_2d_sound? boolean @Whether to spawn it as 2D or 3D (Default: false)
----@param auto_destroy? boolean @Whether to destroy after finished playing (Default: true)
----@param sound_type? SoundType @Used to apply user's volume settings (Default: SoundType.SFX)
----@param volume? number @Volume multiplier (Default: 1)
----@param pitch? number @Pitch multiplier (Default: 1)
----@param inner_radius? number @Only used if 3D sound (Default: 400)
----@param falloff_distance? number @Only used if 3D sound (Default: 3600)
----@param attenuation_function? AttenuationFunction @Only used if 3D sound (Default: AttenuationFunction.Linear)
----@param keep_playing_when_silent? boolean @Only used if 3D sound - Use with caution, it may cause performance issues! (Default: false)
----@param loop_mode? SoundLoopMode @Whether should force sound to loop (Default: SoundLoopMode.Default)
----@param auto_play? boolean @Whether it should immediately play when loaded (Default: true)
-function Sound:Constructor(location, asset, is_2d_sound, auto_destroy, sound_type, volume, pitch, inner_radius, falloff_distance, attenuation_function, keep_playing_when_silent, loop_mode, auto_play) end
+---Spawns a 2D Sound
+---@param asset string @The Sound Asset to load
+---@param options? { auto_destroy: boolean, sound_type: SoundType, volume: number, pitch: number, loop_mode: SoundLoopMode, auto_play: boolean } @Spawn options (Default: nil)
+---@overload fun(self: Sound, location: Vector, asset: string, options?: { auto_destroy: boolean, sound_type: SoundType, volume: number, pitch: number, loop_mode: SoundLoopMode, auto_play: boolean, inner_radius: number, falloff_distance: number, attenuation_function: AttenuationFunction, keep_playing_when_silent: boolean })
+function Sound:Constructor(asset, options) end
 
 ---A Class created from <code>Sound.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Sound.Inherited : Sound
@@ -9033,7 +8928,7 @@ function Sound.Unsubscribe(event_name, callback) end
 ---A StaticMesh entity represents a Mesh which can be spawned in the world, can't move and is more optimized for using in decorating the world
 ---@class StaticMesh : Entity, Actor, Paintable
 ---@field Super StaticMesh @Access to the original/native StaticMesh methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, static_mesh_asset: string, collision_type?: CollisionType, spawn_mode?: SpawnMode): StaticMesh
+---@overload fun(location: Vector, rotation: Rotator, static_mesh_asset: string, options?: { collision_type: CollisionType, spawn_mode: SpawnMode }): StaticMesh
 StaticMesh = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -9043,9 +8938,8 @@ StaticMesh = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param static_mesh_asset string @The Static Mesh asset to use
----@param collision_type? CollisionType @Collision profile of this Actor (Default: CollisionType.Auto)
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function StaticMesh:Constructor(location, rotation, static_mesh_asset, collision_type, spawn_mode) end
+---@param options? { collision_type: CollisionType, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function StaticMesh:Constructor(location, rotation, static_mesh_asset, options) end
 
 ---A Class created from <code>StaticMesh.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class StaticMesh.Inherited : StaticMesh
@@ -9277,7 +9171,7 @@ function Tebex.Unsubscribe(event_name, callback) end
 ---Class to create 3D Text with advanced options
 ---@class Text3D : Entity, Actor, Paintable
 ---@field Super Text3D @Access to the original/native Text3D methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, text: string, scale?: Vector, color?: Color, font_type?: FontType, align_camera?: Text3DAlignCamera): Text3D
+---@overload fun(location: Vector, rotation: Rotator, text: string, options?: { scale: Vector, color: Color, font_type: FontType, align_camera: Text3DAlignCamera }): Text3D
 Text3D = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -9287,11 +9181,8 @@ Text3D = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param text string @The text to display
----@param scale? Vector @Scale of the text (Default: Vector(1, 1, 1))
----@param color? Color @Color of the text (Default: Color(1, 1, 1, 1))
----@param font_type? FontType @Font to use (Default: FontType.Roboto)
----@param align_camera? Text3DAlignCamera @Whether and how the text rotates to face the camera (Default: Text3DAlignCamera.Unaligned)
-function Text3D:Constructor(location, rotation, text, scale, color, font_type, align_camera) end
+---@param options? { scale: Vector, color: Color, font_type: FontType, align_camera: Text3DAlignCamera } @Spawn options (Default: nil)
+function Text3D:Constructor(location, rotation, text, options) end
 
 ---A Class created from <code>Text3D.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Text3D.Inherited : Text3D
@@ -9321,6 +9212,20 @@ function Text3D.GetAll() end
 function Text3D.GetPairs() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/text3d#function-getglyphsettings">docs</a>
+---
+---Gets the glyph settings<br/><br/>Returns every setting, with the same keys SetGlyphSettings takes, so it can be changed and passed back to SetGlyphSettings
+---@return { extrude: number, level: number, bevel_type: Text3DBevelType, bevel_segments: integer, outline: boolean } @Every setting
+function Text3D:GetGlyphSettings() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/text3d#function-gettextsettings">docs</a>
+---
+---Gets the text settings<br/><br/>Returns every setting, with the same keys SetTextSettings takes, so it can be changed and passed back to SetTextSettings
+---@return { kerning: number, line_spacing: number, word_spacing: number, horizontal_alignment: Text3DHorizontalAlignment, vertical_alignment: Text3DVerticalAlignment } @Every setting
+function Text3D:GetTextSettings() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/text3d#function-setfont">docs</a>
 ---
 ---Sets the Font
@@ -9331,12 +9236,8 @@ function Text3D:SetFont(font_type) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/text3d#function-setglyphsettings">docs</a>
 ---
 ---Sets the Glyph representation settings to generate the 3D Mesh for this text render
----@param extrude? number @Depth of the 3D letters (Default: 0)
----@param level? number @Size of the bevel (Default: 0)
----@param bevel_type? Text3DBevelType @Shape of the bevel (Default: Text3DBevelType.Convex)
----@param bevel_segments? integer @Number of segments of the bevel, more looks smoother (Default: 8)
----@param outline? boolean @Whether to only generate the outline of the letters (Default: false)
-function Text3D:SetGlyphSettings(extrude, level, bevel_type, bevel_segments, outline) end
+---@param settings { extrude: number, level: number, bevel_type: Text3DBevelType, bevel_segments: integer, outline: boolean } @Settings to change, any key left out keeps its current value. The same keys GetGlyphSettings returns
+function Text3D:SetGlyphSettings(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/text3d#function-setmaxsize">docs</a>
@@ -9358,12 +9259,8 @@ function Text3D:SetText(text) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/text3d#function-settextsettings">docs</a>
 ---
 ---Sets the Text & Font settings for this text render
----@param kerning? number @Extra spacing between characters (Default: 0)
----@param line_spacing? number @Extra spacing between lines (Default: 0)
----@param word_spacing? number @Extra spacing between words (Default: 0)
----@param horizontal_alignment? Text3DHorizontalAlignment @Horizontal alignment of the text (Default: Text3DHorizontalAlignment.Center)
----@param vertical_alignment? Text3DVerticalAlignment @Vertical alignment of the text (Default: Text3DVerticalAlignment.Center)
-function Text3D:SetTextSettings(kerning, line_spacing, word_spacing, horizontal_alignment, vertical_alignment) end
+---@param settings { kerning: number, line_spacing: number, word_spacing: number, horizontal_alignment: Text3DHorizontalAlignment, vertical_alignment: Text3DVerticalAlignment } @Settings to change, any key left out keeps its current value. The same keys GetTextSettings returns
+function Text3D:SetTextSettings(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/textrender">docs</a>
@@ -9372,7 +9269,7 @@ function Text3D:SetTextSettings(kerning, line_spacing, word_spacing, horizontal_
 ---A Text Render class is useful for spawning Texts in 3D world
 ---@class TextRender : Entity, Actor
 ---@field Super TextRender @Access to the original/native TextRender methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, text: string, word_size?: number, color?: Color, rendering_type?: TextRenderRenderingType, horizontal_alignment?: TextRenderHorizontalAlignment, vertical_alignment?: TextRenderVerticalAlignment, font_asset?: string, cast_shadow?: boolean): TextRender
+---@overload fun(location: Vector, rotation: Rotator, text: string, options?: { word_size: number, color: Color, rendering_type: TextRenderRenderingType, horizontal_alignment: TextRenderHorizontalAlignment, vertical_alignment: TextRenderVerticalAlignment, font_asset: string, cast_shadow: boolean }): TextRender
 TextRender = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -9382,14 +9279,8 @@ TextRender = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param text string @The text to display
----@param word_size? number @Text size (Default: 26)
----@param color? Color @Color of the text (Default: Color.WHITE)
----@param rendering_type? TextRenderRenderingType @To make it unlit, always face the camera or always visible through walls (Default: TextRenderRenderingType.Lit)
----@param horizontal_alignment? TextRenderHorizontalAlignment @Horizontal alignment of the text (Default: TextRenderHorizontalAlignment.Center)
----@param vertical_alignment? TextRenderVerticalAlignment @Vertical alignment of the text (Default: TextRenderVerticalAlignment.Center)
----@param font_asset? string @The font asset to use for the text. Note the font must be an offline cached, distance field font (Default: "")
----@param cast_shadow? boolean @Controls whether it should cast shadow or not (Default: false)
-function TextRender:Constructor(location, rotation, text, word_size, color, rendering_type, horizontal_alignment, vertical_alignment, font_asset, cast_shadow) end
+---@param options? { word_size: number, color: Color, rendering_type: TextRenderRenderingType, horizontal_alignment: TextRenderHorizontalAlignment, vertical_alignment: TextRenderVerticalAlignment, font_asset: string, cast_shadow: boolean } @Spawn options (Default: nil)
+function TextRender:Constructor(location, rotation, text, options) end
 
 ---A Class created from <code>TextRender.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class TextRender.Inherited : TextRender
@@ -9737,7 +9628,7 @@ function Trace.SphereSingle(start_location, end_location, radius, collision_chan
 ---A Trigger class is a utility class to trigger events when any Entity enters an Area
 ---@class Trigger : Entity, Actor
 ---@field Super Trigger @Access to the original/native Trigger methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, extent: Vector|number, trigger_type?: TriggerType, is_visible?: boolean, color?: Color, overlap_only_classes?: string[]): Trigger
+---@overload fun(location: Vector, rotation: Rotator, extent: Vector|number, options?: { trigger_type: TriggerType, is_visible: boolean, color: Color, overlap_only_classes: string[] }): Trigger
 Trigger = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -9747,11 +9638,8 @@ Trigger = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param extent Vector|number @Size of the Trigger. If using <code>TriggerType.Sphere</code> it is treated as radius, otherwise as Vector extent
----@param trigger_type? TriggerType @Shape of the Trigger, sphere or box (Default: TriggerType.Sphere)
----@param is_visible? boolean @Useful for debugging (Default: false)
----@param color? Color @Color to paint the Trigger bounds - if Visible (Default: Color.RED)
----@param overlap_only_classes? string[] @Filter Trigger to only overlap specific Classes. Leave it empty for all Classes (Default: {})
-function Trigger:Constructor(location, rotation, extent, trigger_type, is_visible, color, overlap_only_classes) end
+---@param options? { trigger_type: TriggerType, is_visible: boolean, color: Color, overlap_only_classes: string[] } @Spawn options (Default: nil)
+function Trigger:Constructor(location, rotation, extent, options) end
 
 ---A Class created from <code>Trigger.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Trigger.Inherited : Trigger
@@ -10161,13 +10049,8 @@ function Vehicle.GetPairs() end
 ---@param id string @Used further for removing or applying material settings on it
 ---@param skeletal_mesh_path string @Path to SkeletalMesh asset to attach
 ---@param socket? string @Bone socket to attach to (Default: "")
----@param relative_location? Vector @Relative location (Default: Vector(0, 0, 0))
----@param relative_rotation? Rotator @Relative rotation (Default: Rotator(0, 0, 0))
----@param use_parent_bounds? boolean @If true, this component uses its parents bounds when attached. This can be a significant optimization with many components attached together (Default: true)
----@param use_base_leader_pose_component? boolean @If true, this component will use the base leader pose component for copying its animation (Default: true)
----@param animation_path? string @Path to Animation asset to play on the Skeletal Mesh attached (Default: "")
----@param attachable_id? string @Optionally attaches this to another attached skeletal mesh (instead of attaching to the root component) (Default: "")
-function Vehicle:AddSkeletalMeshAttached(id, skeletal_mesh_path, socket, relative_location, relative_rotation, use_parent_bounds, use_base_leader_pose_component, animation_path, attachable_id) end
+---@param options? { relative_location: Vector, relative_rotation: Rotator, use_parent_bounds: boolean, use_base_leader_pose_component: boolean, animation_path: string, attachable_id: string } @Options, any key left out uses its default value (Default: nil)
+function Vehicle:AddSkeletalMeshAttached(id, skeletal_mesh_path, socket, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/vehicle#function-addstaticmeshattached">docs</a>
@@ -10176,11 +10059,8 @@ function Vehicle:AddSkeletalMeshAttached(id, skeletal_mesh_path, socket, relativ
 ---@param id string @Unique ID to assign to the StaticMesh
 ---@param static_mesh_path string @Path to StaticMesh asset to attach
 ---@param socket? string @Bone socket to attach to (Default: "")
----@param relative_location? Vector @Relative location (Default: Vector(0, 0, 0))
----@param relative_rotation? Rotator @Relative rotation (Default: Rotator(0, 0, 0))
----@param use_parent_bounds? boolean @If true, this component uses its parents bounds when attached. This can be a significant optimization with many components attached together (Default: true)
----@param attachable_id? string @Optionally attaches this to another attached static mesh (instead of attaching to the root component) (Default: "")
-function Vehicle:AddStaticMeshAttached(id, static_mesh_path, socket, relative_location, relative_rotation, use_parent_bounds, attachable_id) end
+---@param options? { relative_location: Vector, relative_rotation: Rotator, use_parent_bounds: boolean, attachable_id: string } @Options, any key left out uses its default value (Default: nil)
+function Vehicle:AddStaticMeshAttached(id, static_mesh_path, socket, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/vehicle#function-bindanimationblueprinteventdispatcher">docs</a>
@@ -10221,6 +10101,14 @@ function Vehicle:GetAllStaticMeshAttached() end
 ---@param property_name string @Name of the Animation Blueprint variable
 ---@return any @the property value
 function Vehicle:GetAnimationBlueprintPropertyValue(property_name) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/vehicle#function-getdoor">docs</a>
+---
+---Gets the door settings of a seat<br/><br/>Returns every setting, with the same keys SetDoor takes, so it can be changed and passed back to SetDoor
+---@param seat_index integer @Index of the seat, 0 is the driver
+---@return { offset_location: Vector, seat_location: Vector, seat_rotation: Rotator, trigger_radius: integer, leave_lateral_offset: integer }? @Every setting, or nil if none was set
+function Vehicle:GetDoor(seat_index) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/vehicle#function-getdoors">docs</a>
@@ -10279,12 +10167,8 @@ function Vehicle:IsEngineStarted() end
 ---Plays an Animation on this Vehicle
 ---@param animation_path string @The Animation asset to play
 ---@param slot_name? string @The Animation Slot to play it on (Default: DefaultSlot)
----@param loop_indefinitely? boolean @This parameter is only used if the Vehicle has an Animation Blueprint (Default: false)
----@param blend_in_time? number @This parameter is only used if the Vehicle has an Animation Blueprint (Default: 0.25)
----@param blend_out_time? number @This parameter is only used if the Vehicle has an Animation Blueprint (Default: 0.25)
----@param play_rate? number @This parameter is only used if the Vehicle has an Animation Blueprint (Default: 1.0)
----@param stop_all_montages? boolean @Stops all running Montages from the same Group. This parameter is only used if the Vehicle has an Animation Blueprint (Default: false)
-function Vehicle:PlayAnimation(animation_path, slot_name, loop_indefinitely, blend_in_time, blend_out_time, play_rate, stop_all_montages) end
+---@param options? { loop_indefinitely: boolean, blend_in_time: number, blend_out_time: number, play_rate: number, stop_all_montages: boolean } @Options, any key left out uses its default value (Default: nil)
+function Vehicle:PlayAnimation(animation_path, slot_name, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/vehicle#function-removeallskeletalmeshesattached">docs</a>
@@ -10356,12 +10240,8 @@ function Vehicle:SetCameraOffset(offset) end
 ---
 ---Adds a Door to the Vehicle<br/><br/>Adds a Door at offset_location from root which will pose the Character at seat_location with seat_rotation rotation
 ---@param seat_index integer @Index of the seat, 0 is the driver
----@param offset_location Vector @Location of the door trigger relative to the vehicle
----@param seat_location Vector @Location of the seat relative to the vehicle
----@param seat_rotation Rotator @Rotation of the seat relative to the vehicle
----@param trigger_radius integer @Radius of the trigger used to enter through this door
----@param leave_lateral_offset integer @It's where the Character will be ejected when leaving it (e.g. -150 for left door or 150 for right door)
-function Vehicle:SetDoor(seat_index, offset_location, seat_location, seat_rotation, trigger_radius, leave_lateral_offset) end
+---@param settings { offset_location: Vector, seat_location: Vector, seat_rotation: Rotator, trigger_radius: integer, leave_lateral_offset: integer } @Settings to change, any key left out keeps its current value. The same keys GetDoor returns
+function Vehicle:SetDoor(seat_index, settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/vehicle#function-setexplosionsettings">docs</a>
@@ -10512,7 +10392,7 @@ function Vehicle.Unsubscribe(event_name, callback) end
 ---VehicleWater are entities which Characters can possess and drive over the water with dynamic physics
 ---@class VehicleWater : Entity, Actor, Paintable, Damageable, Vehicle
 ---@field Super VehicleWater @Access to the original/native VehicleWater methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, asset: string, collision_type?: CollisionType, gravity_enabled?: boolean, spawn_mode?: SpawnMode): VehicleWater
+---@overload fun(location: Vector, rotation: Rotator, asset: string, options?: { collision_type: CollisionType, gravity_enabled: boolean, spawn_mode: SpawnMode }): VehicleWater
 VehicleWater = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -10522,10 +10402,8 @@ VehicleWater = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param asset string @The asset to use
----@param collision_type? CollisionType @Collision profile of this Actor (Default: CollisionType.Auto)
----@param gravity_enabled? boolean @Whether gravity affects this Actor (Default: true)
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function VehicleWater:Constructor(location, rotation, asset, collision_type, gravity_enabled, spawn_mode) end
+---@param options? { collision_type: CollisionType, gravity_enabled: boolean, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function VehicleWater:Constructor(location, rotation, asset, options) end
 
 ---A Class created from <code>VehicleWater.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class VehicleWater.Inherited : VehicleWater
@@ -10575,7 +10453,7 @@ function VehicleWater:SetThrustStrength(force) end
 ---Vehicles are wheeled entities which Characters can possess and drive
 ---@class VehicleWheeled : Entity, Actor, Paintable, Damageable, Vehicle
 ---@field Super VehicleWheeled @Access to the original/native VehicleWheeled methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, asset: string, collision_type?: CollisionType, gravity_enabled?: boolean, auto_unflip?: boolean, engine_sound?: string, horn_sound?: string, brake_sound?: string, engine_start_sound?: string, vehicle_door_sound?: string, auto_start_engine?: boolean, custom_animation_blueprint?: string, spawn_mode?: SpawnMode): VehicleWheeled
+---@overload fun(location: Vector, rotation: Rotator, asset: string, options?: { collision_type: CollisionType, gravity_enabled: boolean, auto_unflip: boolean, engine_sound: string, horn_sound: string, brake_sound: string, engine_start_sound: string, vehicle_door_sound: string, auto_start_engine: boolean, custom_animation_blueprint: string, spawn_mode: SpawnMode }): VehicleWheeled
 VehicleWheeled = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -10585,18 +10463,8 @@ VehicleWheeled = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param asset string @The asset to use
----@param collision_type? CollisionType @Collision profile of this Actor (Default: CollisionType.Auto)
----@param gravity_enabled? boolean @Whether gravity affects this Actor (Default: true)
----@param auto_unflip? boolean @Auto rotates the vehicle if flipped (Default: true)
----@param engine_sound? string @Sound played while the engine runs (Default: nanos-world::A_Vehicle_Engine_01)
----@param horn_sound? string @Sound played when honking (Default: nanos-world::A_Vehicle_Horn_Toyota)
----@param brake_sound? string @Sound played when braking (Default: nanos-world::A_Vehicle_Brake)
----@param engine_start_sound? string @Sound played when starting the engine (Default: nanos-world::A_Car_Engine_Start)
----@param vehicle_door_sound? string @Sound played when entering or leaving (Default: nanos-world::A_Vehicle_Door)
----@param auto_start_engine? boolean @Whether the engine starts when a driver enters (Default: true)
----@param custom_animation_blueprint? string @Animation Blueprint to drive the vehicle mesh (Default: "")
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function VehicleWheeled:Constructor(location, rotation, asset, collision_type, gravity_enabled, auto_unflip, engine_sound, horn_sound, brake_sound, engine_start_sound, vehicle_door_sound, auto_start_engine, custom_animation_blueprint, spawn_mode) end
+---@param options? { collision_type: CollisionType, gravity_enabled: boolean, auto_unflip: boolean, engine_sound: string, horn_sound: string, brake_sound: string, engine_start_sound: string, vehicle_door_sound: string, auto_start_engine: boolean, custom_animation_blueprint: string, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function VehicleWheeled:Constructor(location, rotation, asset, options) end
 
 ---A Class created from <code>VehicleWheeled.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class VehicleWheeled.Inherited : VehicleWheeled
@@ -10625,6 +10493,20 @@ function VehicleWheeled.GetAll() end
 ---@return EntityIterator<VehicleWheeled> @Iterator with all Entities of this class
 function VehicleWheeled.GetPairs() end
 
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-getaerodynamicssetup">docs</a>
+---
+---Gets the aerodynamics setup<br/><br/>Returns every setting, with the same keys SetAerodynamicsSetup takes, so it can be changed and passed back to SetAerodynamicsSetup
+---@return { mass: integer, drag_coefficient: number, vehicle_chassis_width: integer, vehicle_chassis_height: integer, vehicle_downforce_coefficient: number, center_of_mass_override: Vector } @Every setting
+function VehicleWheeled:GetAerodynamicsSetup() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-getenginesetup">docs</a>
+---
+---Gets the engine setup<br/><br/>Returns every setting, with the same keys SetEngineSetup takes, so it can be changed and passed back to SetEngineSetup
+---@return { max_torque: integer, max_rpm: integer, idle_rpm: integer, brake_effect: number, rev_up_moi: integer, rev_down_rate: integer, torque_curve: table } @Every setting
+function VehicleWheeled:GetEngineSetup() end
+
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-getgear">docs</a>
 ---
@@ -10638,6 +10520,28 @@ function VehicleWheeled:GetGear() end
 ---Gets the current RPM
 ---@return integer @Current RPM
 function VehicleWheeled:GetRPM() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-gettransmissionsetup">docs</a>
+---
+---Gets the transmission setup<br/><br/>Returns every setting, with the same keys SetTransmissionSetup takes, so it can be changed and passed back to SetTransmissionSetup
+---@return { transmission_final_ratio: number, transmission_change_up_rpm: integer, transmission_change_down_rpm: integer, transmission_gear_change_time: number, transmission_efficiency: number, forward_gear_ratios: number[], reverse_gear_ratios: number[] } @Every setting
+function VehicleWheeled:GetTransmissionSetup() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-getwheel">docs</a>
+---
+---Gets the settings of a Vehicle Wheel<br/><br/>Returns every setting, with the same keys SetWheel takes, so it can be changed and passed back to SetWheel
+---@param index integer @Index of the wheel (0-N)
+---@return { bone_name: string, radius: integer, width: integer, max_steer_angle: integer, offset: Vector, is_affected_by_engine: boolean, is_affected_by_brake: boolean, is_affected_by_handbrake: boolean, has_abs_enabled: boolean, has_traction_control_enabled: boolean, max_brake_torque: integer, max_handbrake_torque: integer, cornering_stiffness: integer, side_slip_modifier: number, friction_force_multiplier: number, slip_threshold: number, skid_threshold: number, suspension_spring_rate: number, suspension_spring_preload: number, suspension_max_raise: number, suspension_max_drop: number, suspension_smoothing: number, suspension_damping_ratio: number, suspension_wheel_load_ratio: number, suspension_axis: Vector, suspension_force_offset: Vector, suspension_sweep_shape: SuspensionSweepShape }? @Settings of the wheel, or nil if there is no wheel at this index
+function VehicleWheeled:GetWheel(index) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-getwheelcount">docs</a>
+---
+---Gets how many wheels this Vehicle has
+---@return integer 
+function VehicleWheeled:GetWheelCount() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-horn">docs</a>
@@ -10657,13 +10561,8 @@ function VehicleWheeled:IsInAir() end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-setaerodynamicssetup">docs</a>
 ---
 ---Configures the Vehicle Aerodynamics Settings
----@param mass? integer @Mass of the vehicle chassis (Default: 1500)
----@param drag_coefficient? number @Force resisting forward motion at speed (Default: 0.3)
----@param vehicle_chassis_width? integer @Chassis width used for drag force computation (cm) (Default: 180)
----@param vehicle_chassis_height? integer @Chassis height used for drag force computation (cm) (Default: 140)
----@param vehicle_downforce_coefficient? number @Force pressing vehicle into ground at speed (Default: 0.3)
----@param center_of_mass_override? Vector @Overrides the center of mass. Good for curves stabilization. Ideally the Z should be the same as the wheels radius (Default: Vector(0, 0, 50))
-function VehicleWheeled:SetAerodynamicsSetup(mass, drag_coefficient, vehicle_chassis_width, vehicle_chassis_height, vehicle_downforce_coefficient, center_of_mass_override) end
+---@param settings { mass: integer, drag_coefficient: number, vehicle_chassis_width: integer, vehicle_chassis_height: integer, vehicle_downforce_coefficient: number, center_of_mass_override: Vector } @Settings to change, any key left out keeps its current value. The same keys GetAerodynamicsSetup returns
+function VehicleWheeled:SetAerodynamicsSetup(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-setautostartengine">docs</a>
@@ -10684,20 +10583,8 @@ function VehicleWheeled:SetDifferentialSetup(differential_type, front_rear_split
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-setenginesetup">docs</a>
 ---
 ---Configures the Vehicle Engine (Torque, RPM, Braking)
----@param max_torque? integer @Max Engine Torque (Nm) is multiplied by TorqueCurve (Default: 700)
----@param max_rpm? integer @Maximum revolutions per minute of the engine (Default: 5700)
----@param idle_rpm? integer @Idle RMP of engine then in neutral/stationary (Default: 1200)
----@param brake_effect? number @Braking effect from engine, when throttle released (Default: 0.05)
----@param rev_up_moi? integer @Affects how fast the engine RPM speed up (Default: 5)
----@param rev_down_rate? integer @Affects how fast the engine RPM slows down (Default: 600)
----@param torque_curve? { rpm: number, torque: number } @Map defining the torque [Normalized 0..1] for a given RPM (Default: {
---- 	0: 0.0,
---- 	max_rpm * 0.2: 0.9,
---- 	max_rpm * 0.4: 1.0,
---- 	max_rpm * 0.8: 0.8,
---- 	max_rpm: 0.0
---- })
-function VehicleWheeled:SetEngineSetup(max_torque, max_rpm, idle_rpm, brake_effect, rev_up_moi, rev_down_rate, torque_curve) end
+---@param settings { max_torque: integer, max_rpm: integer, idle_rpm: integer, brake_effect: number, rev_up_moi: integer, rev_down_rate: integer, torque_curve: table } @Settings to change, any key left out keeps its current value. The same keys GetEngineSetup returns
+function VehicleWheeled:SetEngineSetup(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-setenginestarted">docs</a>
@@ -10777,53 +10664,16 @@ function VehicleWheeled:SetTireFlat(wheel_index, is_flat) end
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-settransmissionsetup">docs</a>
 ---
 ---Configures the Vehicle Transmission
----@param transmission_final_ratio? number @The final gear ratio multiplies the transmission gear ratios (Default: 3.08)
----@param transmission_change_up_rpm? integer @Engine Revs at which gear up change occurs (Default: 4500)
----@param transmission_change_down_rpm? integer @Engine Revs at which gear down change occurs (Default: 2000)
----@param transmission_gear_change_time? number @Time it takes to switch gears (seconds) (Default: 0.4)
----@param transmission_efficiency? number @Mechanical frictional losses mean transmission might operate at 0.94 (94% efficiency) (Default: 0.9)
----@param forward_gear_ratios? number[] @List of forward gear ratios (Default: {
---- 	2.85,
---- 	2.02,
---- 	1.35,
---- 	1.0
---- })
----@param reverse_gear_ratios? number[] @List of reverse gear ratios (Default: { 2.86 })
-function VehicleWheeled:SetTransmissionSetup(transmission_final_ratio, transmission_change_up_rpm, transmission_change_down_rpm, transmission_gear_change_time, transmission_efficiency, forward_gear_ratios, reverse_gear_ratios) end
+---@param settings { transmission_final_ratio: number, transmission_change_up_rpm: integer, transmission_change_down_rpm: integer, transmission_gear_change_time: number, transmission_efficiency: number, forward_gear_ratios: number[], reverse_gear_ratios: number[] } @Settings to change, any key left out keeps its current value. The same keys GetTransmissionSetup returns
+function VehicleWheeled:SetTransmissionSetup(settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/vehiclewheeled#function-setwheel">docs</a>
 ---
----Configures a Vehicle Wheel<br/><br/>Wheels can be updated in runtime by calling SetWheel again, you can for example change the suspension high or disable a wheel totally by toggling affected_by_engine off or setting radius to 0
+---Configures a Vehicle Wheel, passing only the settings you want to change in a table<br/><br/>On an existing wheel, only the keys passed change and the rest keeps its current value. On a new wheel, the keys left out use their default value. Setting a wheel also repairs a flat tire<br/><br/>Wheels can be updated in runtime by calling SetWheel again, you can for example change the suspension height or disable a wheel totally by setting is_affected_by_engine to false or radius to 0
 ---@param index integer @Index of the wheel (0-N). Set it in ASC order
----@param bone_name string @Name of the bone to attach this wheel to
----@param radius? integer @Radius of the wheel (Default: 32)
----@param width? integer @Width of the wheel (Default: 20)
----@param max_steer_angle? integer @Steer angle in degrees for this wheel (Default: 50)
----@param offset? Vector @If bone_name is specified, offset the wheel from the bone's location. Otherwise this offsets the wheel from the vehicle's origin (Default: Vector(0, 0, 0))
----@param is_affected_by_engine? boolean @Whether engine should power this wheel (Default: true)
----@param is_affected_by_brake? boolean @Whether brake should affect this wheel (Default: true)
----@param is_affected_by_handbrake? boolean @Whether handbrake should affect this wheel (Default: true)
----@param has_abs_enabled? boolean @Advanced Braking System Enabled (Default: false)
----@param has_traction_control_enabled? boolean @Straight Line Traction Control Enabled (Default: false)
----@param max_brake_torque? integer @Max brake torque for this wheel (Nm) (Default: 1500)
----@param max_handbrake_torque? integer @Max handbrake brake torque for this wheel (Nm). A handbrake should have a stronger brake torque than the brake (Default: 3000)
----@param cornering_stiffness? integer @Tyre Cornering Ability (Default: 1000)
----@param side_slip_modifier? number @Wheel Lateral Skid Grip Loss, lower number less grip on skid (Default: 1.0)
----@param friction_force_multiplier? number @Friction Force Multiplier (Default: 2.0)
----@param slip_threshold? number @Wheel Longitudinal Slip Threshold (Default: 20.0)
----@param skid_threshold? number @Wheel Lateral Skid Threshold (Default: 20.0)
----@param suspension_spring_rate? number @Spring Force (N/m) (Default: 250.0)
----@param suspension_spring_preload? number @Spring Preload (N/m) (Default: 50.0)
----@param suspension_max_raise? number @How far the wheel can go above the resting position (Default: 10.0)
----@param suspension_max_drop? number @How far the wheel can drop below the resting position (Default: 10.0)
----@param suspension_smoothing? number @Smooth suspension [0-off, 10-max] - Warning might cause momentary visual inter-penetration of the wheel against objects/terrain (Default: 0.0)
----@param suspension_damping_ratio? number @Suspension damping, larger value causes the suspension to come to rest faster [range 0 to 1] (Default: 0.5)
----@param suspension_wheel_load_ratio? number @Amount wheel load effects wheel friction. <br/> - At 0 wheel friction is completely independent of the loading on the wheel (This is artificial as it always assumes even balance between all wheels) <br/> - At 1 wheel friction is based on the force pressing wheel into the ground. This is more realistic. <br/> - Lower value cures lift off over-steer, generally makes vehicle easier to handle under extreme motions (Default: 0.5)
----@param suspension_axis? Vector @Local body direction in which where suspension forces are applied (typically along -Z-axis) (Default: Vector(0, 0, -1))
----@param suspension_force_offset? Vector @Vertical offset from where suspension forces are applied (along Z-axis) (Default: Vector(0, 0, 0))
----@param suspension_sweep_shape? SuspensionSweepShape @Wheel suspension trace type, defaults to ray trace (Default: SuspensionSweepShape.Raycast)
-function VehicleWheeled:SetWheel(index, bone_name, radius, width, max_steer_angle, offset, is_affected_by_engine, is_affected_by_brake, is_affected_by_handbrake, has_abs_enabled, has_traction_control_enabled, max_brake_torque, max_handbrake_torque, cornering_stiffness, side_slip_modifier, friction_force_multiplier, slip_threshold, skid_threshold, suspension_spring_rate, suspension_spring_preload, suspension_max_raise, suspension_max_drop, suspension_smoothing, suspension_damping_ratio, suspension_wheel_load_ratio, suspension_axis, suspension_force_offset, suspension_sweep_shape) end
+---@param settings { bone_name: string, radius: integer, width: integer, max_steer_angle: integer, offset: Vector, is_affected_by_engine: boolean, is_affected_by_brake: boolean, is_affected_by_handbrake: boolean, has_abs_enabled: boolean, has_traction_control_enabled: boolean, max_brake_torque: integer, max_handbrake_torque: integer, cornering_stiffness: integer, side_slip_modifier: number, friction_force_multiplier: number, slip_threshold: number, skid_threshold: number, suspension_spring_rate: number, suspension_spring_preload: number, suspension_max_raise: number, suspension_max_drop: number, suspension_smoothing: number, suspension_damping_ratio: number, suspension_wheel_load_ratio: number, suspension_axis: Vector, suspension_force_offset: Vector, suspension_sweep_shape: SuspensionSweepShape } @Settings of the wheel, uses the same keys returned by GetWheel
+function VehicleWheeled:SetWheel(index, settings) end
 
 
 ---Subscribe to an event
@@ -11094,7 +10944,7 @@ function Water.SetWaveSettings(settings, water_body_tag) end
 ---Weapons are entities with firing, reloading and aiming functionalities.<br/><br/>They are fully customizable, all pieces of the weapon can be changed with immense possibility of creation
 ---@class Weapon : Entity, Actor, Paintable, Pickable
 ---@field Super Weapon @Access to the original/native Weapon methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(location: Vector, rotation: Rotator, asset: string, collision_type?: CollisionType, gravity_enabled?: boolean, spawn_mode?: SpawnMode): Weapon
+---@overload fun(location: Vector, rotation: Rotator, asset: string, options?: { collision_type: CollisionType, gravity_enabled: boolean, spawn_mode: SpawnMode }): Weapon
 Weapon = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -11104,10 +10954,8 @@ Weapon = {}
 ---@param location Vector @World location to spawn at
 ---@param rotation Rotator @World rotation to spawn with
 ---@param asset string @The asset to use
----@param collision_type? CollisionType @Collision profile of this Actor (Default: CollisionType.Auto)
----@param gravity_enabled? boolean @Whether gravity affects this Actor (Default: true)
----@param spawn_mode? SpawnMode @Pass <code>SpawnMode.AfterConstructor</code> or <code>SpawnMode.Manual</code> to avoid immediately sending the entity to clients and improve performance when you want to configure it by setting several configs. Must call <code>FinishSpawn()</code> after all (Default: SpawnMode.Immediate)
-function Weapon:Constructor(location, rotation, asset, collision_type, gravity_enabled, spawn_mode) end
+---@param options? { collision_type: CollisionType, gravity_enabled: boolean, spawn_mode: SpawnMode } @Spawn options (Default: nil)
+function Weapon:Constructor(location, rotation, asset, options) end
 
 ---A Class created from <code>Weapon.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class Weapon.Inherited : Weapon
@@ -11373,12 +11221,8 @@ function Weapon:GetWallbangMaxDistance() end
 ---Plays an Animation on this Weapon
 ---@param animation_path string @The Animation asset to play
 ---@param slot_name? string @The Animation Slot to play it on (Default: DefaultSlot)
----@param loop_indefinitely? boolean @This parameter is only used if the Weapon has an Animation Blueprint (Default: false)
----@param blend_in_time? number @This parameter is only used if the Weapon has an Animation Blueprint (Default: 0.25)
----@param blend_out_time? number @This parameter is only used if the Weapon has an Animation Blueprint (Default: 0.25)
----@param play_rate? number @This parameter is only used if the Weapon has an Animation Blueprint (Default: 1.0)
----@param stop_all_montages? boolean @Stops all running Montages from the same Group. This parameter is only used if the Weapon has an Animation Blueprint (Default: false)
-function Weapon:PlayAnimation(animation_path, slot_name, loop_indefinitely, blend_in_time, blend_out_time, play_rate, stop_all_montages) end
+---@param options? { loop_indefinitely: boolean, blend_in_time: number, blend_out_time: number, play_rate: number, stop_all_montages: boolean } @Options, any key left out uses its default value (Default: nil)
+function Weapon:PlayAnimation(animation_path, slot_name, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/weapon#function-reload">docs</a>
@@ -11754,7 +11598,7 @@ function Weapon.Unsubscribe(event_name, callback) end
 ---Class for spawning a dynamic Web Browser
 ---@class WebUI : Entity
 ---@field Super WebUI @Access to the original/native WebUI methods from within an inherited Class (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
----@overload fun(name: string, path: string, visibility?: WidgetVisibility, is_transparent?: boolean, auto_resize?: boolean, width?: integer, height?: integer): WebUI
+---@overload fun(name: string, path: string, options?: { visibility: WidgetVisibility, is_transparent: boolean, auto_resize: boolean, width: integer, height: integer }): WebUI
 WebUI = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
@@ -11763,12 +11607,8 @@ WebUI = {}
 ---Calls the original WebUI Constructor. Call this from an inherited Class' <code>Constructor</code> through <code>self.Super:Constructor(...)</code>. See the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>
 ---@param name string @Used for debugging logs
 ---@param path string @Web URL or <a href='#html-path-searchers'>HTML File Path</a> as <code>file://my_file.html</code>
----@param visibility? WidgetVisibility @if WebUI is visible on screen (Default: WidgetVisibility.Visible)
----@param is_transparent? boolean @if WebUI background is transparent (Default: true)
----@param auto_resize? boolean @if should auto resize when screen changes its size (useful OFF when you are painting meshes with WebUI) (Default: true)
----@param width? integer @size of the WebUI width when you are not using auto_resize (Default: 0)
----@param height? integer @size of the WebUI height when you are not using auto_resize (Default: 0)
-function WebUI:Constructor(name, path, visibility, is_transparent, auto_resize, width, height) end
+---@param options? { visibility: WidgetVisibility, is_transparent: boolean, auto_resize: boolean, width: integer, height: integer } @Spawn options (Default: nil)
+function WebUI:Constructor(name, path, options) end
 
 ---A Class created from <code>WebUI.Inherit()</code> (see the <a href="https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes">Inheriting System</a>)
 ---@class WebUI.Inherited : WebUI
@@ -12195,13 +12035,9 @@ function Widget:SetVisibility(visibility) end
 ---Spawns a 3D Widget actor rendering this Widget in the world
 ---@param location? Vector @World location (Default: Vector(0, 0, 0))
 ---@param rotation? Rotator @World rotation (Default: Rotator(0, 0, 0))
----@param widget_space? WidgetSpace @Whether it renders in the world or always facing the screen (Default: WidgetSpace.World)
----@param auto_size? boolean @Whether to size it automatically based on its content (Default: false)
----@param size? Vector2D @Only works if auto_size = false (Default: Vector2D(500, 500))
----@param auto_repaint_rate? number @Leaves -1 to repaint every frame (Default: -1)
----@param pivot? Vector2D @Pivot of the widget, (0.5, 0.5) is the center (Default: Vector2D(0.5, 0.5))
+---@param options? { widget_space: WidgetSpace, auto_size: boolean, size: Vector2D, auto_repaint_rate: number, pivot: Vector2D } @Options, any key left out uses its default value (Default: nil)
 ---@return Widget3D @The spawned Widget3D
-function Widget:SpawnWidget3D(location, rotation, widget_space, auto_size, size, auto_repaint_rate, pivot) end
+function Widget:SpawnWidget3D(location, rotation, options) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/widget#function-unbindblueprinteventdispatcher">docs</a>
