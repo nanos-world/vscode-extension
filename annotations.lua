@@ -5267,6 +5267,16 @@ function NanosMath.ClampAxis(value) end
 function NanosMath.FInterpTo(current, target, delta_time, interp_speed) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/utility-libraries/nanosmath#static-function-lerp">docs</a>
+---
+---Linearly interpolates between two values, with the factor clamped between 0 and 1<br/><br/>Accepts numbers, Vectors, Vector2Ds, Colors, Rotators and Quats. Rotators and Quats turn through the shortest path
+---@param base any @The value returned when the factor is 0
+---@param target any @The value returned when the factor is 1, must have the same type as the base
+---@param factor number @How far to go from the base to the target, from 0 to 1
+---@return any @The interpolated value, with the same type as the base
+function NanosMath.Lerp(base, target, factor) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/utility-libraries/nanosmath#static-function-localtoworld">docs</a>
 ---
 ---Converts a local location and rotation to world coordinates based on an actor's transform<br/><br/>Takes a local position and rotation relative to an actor, applies the actor's location, rotation, and scale to compute world-space location and rotation
