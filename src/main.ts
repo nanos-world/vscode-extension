@@ -336,7 +336,7 @@ function generateFunction(
 	return `
 
 ---${generateAuthorityString(fun.authority)}
----${generateDocsLink(jsonFileName, className, `${isStatic ? "static-function" : "function"}-${fun.name.toLowerCase()}`)}
+---${generateDocsLink(jsonFileName, className, `${isStatic ? "static-function" : "function"}-${fun.anchor ?? fun.name.toLowerCase()}`)}
 ---
 ---${generateDocstring(fun, jsonFileName)}${params.string}${generateReturns(fun.return, jsonFileName)}
 function ${accessor}${fun.name}(${params.names}) end`;

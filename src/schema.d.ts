@@ -41,6 +41,7 @@ export interface DocReturn extends DocDescriptive, DocTyped {}
 
 export interface DocFunction extends DocDescriptive, DocAuthority {
 	name: string;
+	anchor?: string;
 	parameters?: DocParameter[];
 	return?: DocReturn[];
 }
