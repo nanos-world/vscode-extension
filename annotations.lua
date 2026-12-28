@@ -49,10 +49,11 @@ function Actor:AddActorTag(tag) end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/network-authority.png" height="21"> <b>[Network Authority]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/actor#function-addangularimpulse">docs</a>
 ---
----Add an angular impulse to this Actor. Good for one time instant burst
+---Add an angular impulse to this Actor. Good for one time instant burst<br/><br/>On Pawns it only has effect in ragdoll or on a <code>bone</code> simulating physics
 ---@param angular_impulse Vector @Magnitude and direction of impulse to apply. Direction is axis of rotation. In Radians
 ---@param velocity_change? boolean @Whether to ignore mass (Default: false)
-function Actor:AddAngularImpulse(angular_impulse, velocity_change) end
+---@param bone? string @Bone to apply the impulse to, which must be simulating physics (e.g. in ragdoll or with Physical Animation). Leave it empty to apply to the whole Actor (Default: "")
+function Actor:AddAngularImpulse(angular_impulse, velocity_change, bone) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/network-authority.png" height="21"> <b>[Network Authority]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/actor#function-addimpulse">docs</a>
@@ -60,7 +61,8 @@ function Actor:AddAngularImpulse(angular_impulse, velocity_change) end
 ---Add an impulse to this Actor. Good for one time instant burst
 ---@param impulse Vector @Magnitude and direction of impulse to apply
 ---@param velocity_change? boolean @Whether to ignore mass (Default: false)
-function Actor:AddImpulse(impulse, velocity_change) end
+---@param bone? string @Bone to apply the impulse to, which must be simulating physics (e.g. in ragdoll or with Physical Animation). Leave it empty to apply to the whole Actor (Default: "")
+function Actor:AddImpulse(impulse, velocity_change, bone) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/authority-only.png" height="21"> <b>[Authority Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/actor#function-attachto">docs</a>
@@ -1944,7 +1946,7 @@ function Character:UnGrabProp() end
 ---@overload fun(event_name: "Death", callback: fun(self: Character, last_damage_taken: integer, last_bone_damaged: string, damage_type_reason: DamageType, hit_from_direction: Vector, instigator?: Player, causer?: Actor)): fun(self: Character, last_damage_taken: integer, last_bone_damaged: string, damage_type_reason: DamageType, hit_from_direction: Vector, instigator?: Player, causer?: Actor) @When Entity Dies
 ---@overload fun(event_name: "Destroy", callback: fun(self: Character)): fun(self: Character) @Triggered when an Entity is destroyed
 ---@overload fun(event_name: "DimensionChange", callback: fun(self: Character, old_dimension: integer, new_dimension: integer)): fun(self: Character, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
----@overload fun(event_name: "Drop", callback: fun(self: Character, object: Pickable, triggered_by_player: boolean)): fun(self: Character, object: Pickable, triggered_by_player: boolean) @When Character drops the currently picked up Pickable
+---@overload fun(event_name: "Drop", callback: fun(self: Character, object: Pickable, triggered_by_player: boolean, is_picking_up: boolean)): fun(self: Character, object: Pickable, triggered_by_player: boolean, is_picking_up: boolean) @When Character drops the currently picked up Pickable
 ---@overload fun(event_name: "EnterVehicle", callback: fun(self: Character, vehicle: Vehicle, seat_index: integer)): fun(self: Character, vehicle: Vehicle, seat_index: integer) @When Character enters a vehicle
 ---@overload fun(event_name: "EnterWater", callback: fun(self: Character)): fun(self: Character) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(event_name: "FallingModeChange", callback: fun(self: Character, old_state: FallingMode, new_state: FallingMode)): fun(self: Character, old_state: FallingMode, new_state: FallingMode) @Called when FallingMode changes
@@ -1969,7 +1971,7 @@ function Character:UnGrabProp() end
 ---@overload fun(event_name: "Spawn", callback: fun(self: Character)): fun(self: Character) @Triggered when an Entity is spawned/created
 ---@overload fun(event_name: "StanceModeChange", callback: fun(self: Character, old_state: StanceMode, new_state: StanceMode)): fun(self: Character, old_state: StanceMode, new_state: StanceMode) @Called when StanceMode changes
 ---@overload fun(event_name: "SwimmingModeChange", callback: fun(self: Character, old_state: SwimmingMode, new_state: SwimmingMode)): fun(self: Character, old_state: SwimmingMode, new_state: SwimmingMode) @Called when Swimming Mode changes
----@overload fun(event_name: "TakeDamage", callback: fun(self: Character, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?): fun(self: Character, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number? @Triggered when this Entity takes damage
+---@overload fun(event_name: "TakeDamage", callback: fun(self: Character, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?): fun(self: Character, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number? @Triggered when this Entity takes damage
 ---@overload fun(event_name: "UnGrabProp", callback: fun(self: Character, prop: Prop)): fun(self: Character, prop: Prop) @When Character drops a Prop
 ---@overload fun(event_name: "UnPossess", callback: fun(self: Character, old_player: Player)): fun(self: Character, old_player: Player) @When this Pawn is unpossessed by a Player
 ---@overload fun(event_name: "ValueChange", callback: fun(self: Character, key: string, value: any)): fun(self: Character, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
@@ -1992,7 +1994,7 @@ function Character.Subscribe(event_name, callback) end
 ---@overload fun(self: Character, event_name: "Death", callback: fun(self: Character, last_damage_taken: integer, last_bone_damaged: string, damage_type_reason: DamageType, hit_from_direction: Vector, instigator?: Player, causer?: Actor)): fun(self: Character, last_damage_taken: integer, last_bone_damaged: string, damage_type_reason: DamageType, hit_from_direction: Vector, instigator?: Player, causer?: Actor) @When Entity Dies
 ---@overload fun(self: Character, event_name: "Destroy", callback: fun(self: Character)): fun(self: Character) @Triggered when an Entity is destroyed
 ---@overload fun(self: Character, event_name: "DimensionChange", callback: fun(self: Character, old_dimension: integer, new_dimension: integer)): fun(self: Character, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
----@overload fun(self: Character, event_name: "Drop", callback: fun(self: Character, object: Pickable, triggered_by_player: boolean)): fun(self: Character, object: Pickable, triggered_by_player: boolean) @When Character drops the currently picked up Pickable
+---@overload fun(self: Character, event_name: "Drop", callback: fun(self: Character, object: Pickable, triggered_by_player: boolean, is_picking_up: boolean)): fun(self: Character, object: Pickable, triggered_by_player: boolean, is_picking_up: boolean) @When Character drops the currently picked up Pickable
 ---@overload fun(self: Character, event_name: "EnterVehicle", callback: fun(self: Character, vehicle: Vehicle, seat_index: integer)): fun(self: Character, vehicle: Vehicle, seat_index: integer) @When Character enters a vehicle
 ---@overload fun(self: Character, event_name: "EnterWater", callback: fun(self: Character)): fun(self: Character) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(self: Character, event_name: "FallingModeChange", callback: fun(self: Character, old_state: FallingMode, new_state: FallingMode)): fun(self: Character, old_state: FallingMode, new_state: FallingMode) @Called when FallingMode changes
@@ -2017,7 +2019,7 @@ function Character.Subscribe(event_name, callback) end
 ---@overload fun(self: Character, event_name: "Spawn", callback: fun(self: Character)): fun(self: Character) @Triggered when an Entity is spawned/created
 ---@overload fun(self: Character, event_name: "StanceModeChange", callback: fun(self: Character, old_state: StanceMode, new_state: StanceMode)): fun(self: Character, old_state: StanceMode, new_state: StanceMode) @Called when StanceMode changes
 ---@overload fun(self: Character, event_name: "SwimmingModeChange", callback: fun(self: Character, old_state: SwimmingMode, new_state: SwimmingMode)): fun(self: Character, old_state: SwimmingMode, new_state: SwimmingMode) @Called when Swimming Mode changes
----@overload fun(self: Character, event_name: "TakeDamage", callback: fun(self: Character, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?): fun(self: Character, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number? @Triggered when this Entity takes damage
+---@overload fun(self: Character, event_name: "TakeDamage", callback: fun(self: Character, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?): fun(self: Character, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number? @Triggered when this Entity takes damage
 ---@overload fun(self: Character, event_name: "UnGrabProp", callback: fun(self: Character, prop: Prop)): fun(self: Character, prop: Prop) @When Character drops a Prop
 ---@overload fun(self: Character, event_name: "UnPossess", callback: fun(self: Character, old_player: Player)): fun(self: Character, old_player: Player) @When this Pawn is unpossessed by a Player
 ---@overload fun(self: Character, event_name: "ValueChange", callback: fun(self: Character, key: string, value: any)): fun(self: Character, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
@@ -2038,7 +2040,7 @@ function Character:Subscribe(event_name, callback) end
 ---@overload fun(self: Character, event_name: "Death", callback: fun(self: Character, last_damage_taken: integer, last_bone_damaged: string, damage_type_reason: DamageType, hit_from_direction: Vector, instigator?: Player, causer?: Actor)) @When Entity Dies
 ---@overload fun(self: Character, event_name: "Destroy", callback: fun(self: Character)) @Triggered when an Entity is destroyed
 ---@overload fun(self: Character, event_name: "DimensionChange", callback: fun(self: Character, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
----@overload fun(self: Character, event_name: "Drop", callback: fun(self: Character, object: Pickable, triggered_by_player: boolean)) @When Character drops the currently picked up Pickable
+---@overload fun(self: Character, event_name: "Drop", callback: fun(self: Character, object: Pickable, triggered_by_player: boolean, is_picking_up: boolean)) @When Character drops the currently picked up Pickable
 ---@overload fun(self: Character, event_name: "EnterVehicle", callback: fun(self: Character, vehicle: Vehicle, seat_index: integer)) @When Character enters a vehicle
 ---@overload fun(self: Character, event_name: "EnterWater", callback: fun(self: Character)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(self: Character, event_name: "FallingModeChange", callback: fun(self: Character, old_state: FallingMode, new_state: FallingMode)) @Called when FallingMode changes
@@ -2063,7 +2065,7 @@ function Character:Subscribe(event_name, callback) end
 ---@overload fun(self: Character, event_name: "Spawn", callback: fun(self: Character)) @Triggered when an Entity is spawned/created
 ---@overload fun(self: Character, event_name: "StanceModeChange", callback: fun(self: Character, old_state: StanceMode, new_state: StanceMode)) @Called when StanceMode changes
 ---@overload fun(self: Character, event_name: "SwimmingModeChange", callback: fun(self: Character, old_state: SwimmingMode, new_state: SwimmingMode)) @Called when Swimming Mode changes
----@overload fun(self: Character, event_name: "TakeDamage", callback: fun(self: Character, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?) @Triggered when this Entity takes damage
+---@overload fun(self: Character, event_name: "TakeDamage", callback: fun(self: Character, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?) @Triggered when this Entity takes damage
 ---@overload fun(self: Character, event_name: "UnGrabProp", callback: fun(self: Character, prop: Prop)) @When Character drops a Prop
 ---@overload fun(self: Character, event_name: "UnPossess", callback: fun(self: Character, old_player: Player)) @When this Pawn is unpossessed by a Player
 ---@overload fun(self: Character, event_name: "ValueChange", callback: fun(self: Character, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
@@ -2085,7 +2087,7 @@ function Character:Unsubscribe(event_name, callback) end
 ---@overload fun(event_name: "Death", callback: fun(self: Character, last_damage_taken: integer, last_bone_damaged: string, damage_type_reason: DamageType, hit_from_direction: Vector, instigator?: Player, causer?: Actor)) @When Entity Dies
 ---@overload fun(event_name: "Destroy", callback: fun(self: Character)) @Triggered when an Entity is destroyed
 ---@overload fun(event_name: "DimensionChange", callback: fun(self: Character, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
----@overload fun(event_name: "Drop", callback: fun(self: Character, object: Pickable, triggered_by_player: boolean)) @When Character drops the currently picked up Pickable
+---@overload fun(event_name: "Drop", callback: fun(self: Character, object: Pickable, triggered_by_player: boolean, is_picking_up: boolean)) @When Character drops the currently picked up Pickable
 ---@overload fun(event_name: "EnterVehicle", callback: fun(self: Character, vehicle: Vehicle, seat_index: integer)) @When Character enters a vehicle
 ---@overload fun(event_name: "EnterWater", callback: fun(self: Character)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(event_name: "FallingModeChange", callback: fun(self: Character, old_state: FallingMode, new_state: FallingMode)) @Called when FallingMode changes
@@ -2110,7 +2112,7 @@ function Character:Unsubscribe(event_name, callback) end
 ---@overload fun(event_name: "Spawn", callback: fun(self: Character)) @Triggered when an Entity is spawned/created
 ---@overload fun(event_name: "StanceModeChange", callback: fun(self: Character, old_state: StanceMode, new_state: StanceMode)) @Called when StanceMode changes
 ---@overload fun(event_name: "SwimmingModeChange", callback: fun(self: Character, old_state: SwimmingMode, new_state: SwimmingMode)) @Called when Swimming Mode changes
----@overload fun(event_name: "TakeDamage", callback: fun(self: Character, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?) @Triggered when this Entity takes damage
+---@overload fun(event_name: "TakeDamage", callback: fun(self: Character, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?) @Triggered when this Entity takes damage
 ---@overload fun(event_name: "UnGrabProp", callback: fun(self: Character, prop: Prop)) @When Character drops a Prop
 ---@overload fun(event_name: "UnPossess", callback: fun(self: Character, old_player: Player)) @When this Pawn is unpossessed by a Player
 ---@overload fun(event_name: "ValueChange", callback: fun(self: Character, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
@@ -2211,7 +2213,7 @@ function CharacterSimple:IsCrouching() end
 ---
 ---Plays an Animation Montage on this character
 ---@param animation_path string @The Animation asset to play
----@param slot_name? string @The Animation Slot to play it on (Default: "")
+---@param slot_name? string @The Animation Slot to play it on. This parameter is only used if the Character has an Animation Blueprint (Default: "")
 ---@param options? { loop_indefinitely: boolean, blend_in_time: number, blend_out_time: number, play_rate: number, stop_all_montages: boolean } @Options, any key left out uses its default value (Default: nil)
 function CharacterSimple:PlayAnimation(animation_path, slot_name, options) end
 
@@ -2334,7 +2336,7 @@ function CharacterSimple:UnbindAnimationBlueprintEventDispatcher(dispatcher_name
 ---@overload fun(event_name: "Respawn", callback: fun(self: CharacterSimple)): fun(self: CharacterSimple) @When Entity Respawns
 ---@overload fun(event_name: "Spawn", callback: fun(self: CharacterSimple)): fun(self: CharacterSimple) @Triggered when an Entity is spawned/created
 ---@overload fun(event_name: "StartCrouch", callback: fun(self: CharacterSimple)): fun(self: CharacterSimple) @Called when Character crouches
----@overload fun(event_name: "TakeDamage", callback: fun(self: CharacterSimple, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?): fun(self: CharacterSimple, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number? @Triggered when this Entity takes damage
+---@overload fun(event_name: "TakeDamage", callback: fun(self: CharacterSimple, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?): fun(self: CharacterSimple, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number? @Triggered when this Entity takes damage
 ---@overload fun(event_name: "UnPossess", callback: fun(self: CharacterSimple, old_player: Player)): fun(self: CharacterSimple, old_player: Player) @When this Pawn is unpossessed by a Player
 ---@overload fun(event_name: "ValueChange", callback: fun(self: CharacterSimple, key: string, value: any)): fun(self: CharacterSimple, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function CharacterSimple.Subscribe(event_name, callback) end
@@ -2363,7 +2365,7 @@ function CharacterSimple.Subscribe(event_name, callback) end
 ---@overload fun(self: CharacterSimple, event_name: "Respawn", callback: fun(self: CharacterSimple)): fun(self: CharacterSimple) @When Entity Respawns
 ---@overload fun(self: CharacterSimple, event_name: "Spawn", callback: fun(self: CharacterSimple)): fun(self: CharacterSimple) @Triggered when an Entity is spawned/created
 ---@overload fun(self: CharacterSimple, event_name: "StartCrouch", callback: fun(self: CharacterSimple)): fun(self: CharacterSimple) @Called when Character crouches
----@overload fun(self: CharacterSimple, event_name: "TakeDamage", callback: fun(self: CharacterSimple, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?): fun(self: CharacterSimple, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number? @Triggered when this Entity takes damage
+---@overload fun(self: CharacterSimple, event_name: "TakeDamage", callback: fun(self: CharacterSimple, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?): fun(self: CharacterSimple, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number? @Triggered when this Entity takes damage
 ---@overload fun(self: CharacterSimple, event_name: "UnPossess", callback: fun(self: CharacterSimple, old_player: Player)): fun(self: CharacterSimple, old_player: Player) @When this Pawn is unpossessed by a Player
 ---@overload fun(self: CharacterSimple, event_name: "ValueChange", callback: fun(self: CharacterSimple, key: string, value: any)): fun(self: CharacterSimple, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function CharacterSimple:Subscribe(event_name, callback) end
@@ -2390,7 +2392,7 @@ function CharacterSimple:Subscribe(event_name, callback) end
 ---@overload fun(self: CharacterSimple, event_name: "Respawn", callback: fun(self: CharacterSimple)) @When Entity Respawns
 ---@overload fun(self: CharacterSimple, event_name: "Spawn", callback: fun(self: CharacterSimple)) @Triggered when an Entity is spawned/created
 ---@overload fun(self: CharacterSimple, event_name: "StartCrouch", callback: fun(self: CharacterSimple)) @Called when Character crouches
----@overload fun(self: CharacterSimple, event_name: "TakeDamage", callback: fun(self: CharacterSimple, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?) @Triggered when this Entity takes damage
+---@overload fun(self: CharacterSimple, event_name: "TakeDamage", callback: fun(self: CharacterSimple, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?) @Triggered when this Entity takes damage
 ---@overload fun(self: CharacterSimple, event_name: "UnPossess", callback: fun(self: CharacterSimple, old_player: Player)) @When this Pawn is unpossessed by a Player
 ---@overload fun(self: CharacterSimple, event_name: "ValueChange", callback: fun(self: CharacterSimple, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function CharacterSimple:Unsubscribe(event_name, callback) end
@@ -2418,7 +2420,7 @@ function CharacterSimple:Unsubscribe(event_name, callback) end
 ---@overload fun(event_name: "Respawn", callback: fun(self: CharacterSimple)) @When Entity Respawns
 ---@overload fun(event_name: "Spawn", callback: fun(self: CharacterSimple)) @Triggered when an Entity is spawned/created
 ---@overload fun(event_name: "StartCrouch", callback: fun(self: CharacterSimple)) @Called when Character crouches
----@overload fun(event_name: "TakeDamage", callback: fun(self: CharacterSimple, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?) @Triggered when this Entity takes damage
+---@overload fun(event_name: "TakeDamage", callback: fun(self: CharacterSimple, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?) @Triggered when this Entity takes damage
 ---@overload fun(event_name: "UnPossess", callback: fun(self: CharacterSimple, old_player: Player)) @When this Pawn is unpossessed by a Player
 ---@overload fun(event_name: "ValueChange", callback: fun(self: CharacterSimple, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function CharacterSimple.Unsubscribe(event_name, callback) end
@@ -2667,6 +2669,12 @@ function Client.OpenEscapeMenu(open_settings) end
 ---@param duration number @Duration in seconds, 0 or less to shake until stopped
 ---@param options? { location_amplitude: Vector, rotation_amplitude: Rotator, location_frequency: Vector, rotation_frequency: Rotator, blend_in_time: number, blend_out_time: number, fov_amplitude: number, fov_frequency: number, random_start: boolean, location: Vector, inner_radius: number, outer_radius: number, falloff: number } @Options, any key left out uses its default value (Default: nil)
 function Client.PlayCameraShake(type, duration, options) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/client#static-function-quit">docs</a>
+---
+---Opens the escape menu with a popup asking the player to confirm closing the game<br/><br/>The game only closes if the player confirms it. Calls are ignored while the escape menu is already open<br/><br/>. To only leave the server, use <code>Client.Disconnect</code>
+function Client.Quit() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/client#static-function-setdebugenabled">docs</a>
@@ -3083,7 +3091,7 @@ function Damageable:SetMaxHealth(max_health) end
 ---@overload fun(event_name: "NetworkAuthorityChange", callback: fun(self: Damageable, is_network_authority: boolean)): fun(self: Damageable, is_network_authority: boolean) @Triggered when the local Player gets/loses network authority over this actor
 ---@overload fun(event_name: "Respawn", callback: fun(self: Damageable)): fun(self: Damageable) @When Entity Respawns
 ---@overload fun(event_name: "Spawn", callback: fun(self: Damageable)): fun(self: Damageable) @Triggered when an Entity is spawned/created
----@overload fun(event_name: "TakeDamage", callback: fun(self: Damageable, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?): fun(self: Damageable, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number? @Triggered when this Entity takes damage
+---@overload fun(event_name: "TakeDamage", callback: fun(self: Damageable, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?): fun(self: Damageable, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number? @Triggered when this Entity takes damage
 ---@overload fun(event_name: "ValueChange", callback: fun(self: Damageable, key: string, value: any)): fun(self: Damageable, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function Damageable.Subscribe(event_name, callback) end
 
@@ -3102,7 +3110,7 @@ function Damageable.Subscribe(event_name, callback) end
 ---@overload fun(self: Damageable, event_name: "NetworkAuthorityChange", callback: fun(self: Damageable, is_network_authority: boolean)): fun(self: Damageable, is_network_authority: boolean) @Triggered when the local Player gets/loses network authority over this actor
 ---@overload fun(self: Damageable, event_name: "Respawn", callback: fun(self: Damageable)): fun(self: Damageable) @When Entity Respawns
 ---@overload fun(self: Damageable, event_name: "Spawn", callback: fun(self: Damageable)): fun(self: Damageable) @Triggered when an Entity is spawned/created
----@overload fun(self: Damageable, event_name: "TakeDamage", callback: fun(self: Damageable, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?): fun(self: Damageable, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number? @Triggered when this Entity takes damage
+---@overload fun(self: Damageable, event_name: "TakeDamage", callback: fun(self: Damageable, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?): fun(self: Damageable, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number? @Triggered when this Entity takes damage
 ---@overload fun(self: Damageable, event_name: "ValueChange", callback: fun(self: Damageable, key: string, value: any)): fun(self: Damageable, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function Damageable:Subscribe(event_name, callback) end
 
@@ -3119,7 +3127,7 @@ function Damageable:Subscribe(event_name, callback) end
 ---@overload fun(self: Damageable, event_name: "NetworkAuthorityChange", callback: fun(self: Damageable, is_network_authority: boolean)) @Triggered when the local Player gets/loses network authority over this actor
 ---@overload fun(self: Damageable, event_name: "Respawn", callback: fun(self: Damageable)) @When Entity Respawns
 ---@overload fun(self: Damageable, event_name: "Spawn", callback: fun(self: Damageable)) @Triggered when an Entity is spawned/created
----@overload fun(self: Damageable, event_name: "TakeDamage", callback: fun(self: Damageable, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?) @Triggered when this Entity takes damage
+---@overload fun(self: Damageable, event_name: "TakeDamage", callback: fun(self: Damageable, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?) @Triggered when this Entity takes damage
 ---@overload fun(self: Damageable, event_name: "ValueChange", callback: fun(self: Damageable, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function Damageable:Unsubscribe(event_name, callback) end
 
@@ -3137,7 +3145,7 @@ function Damageable:Unsubscribe(event_name, callback) end
 ---@overload fun(event_name: "NetworkAuthorityChange", callback: fun(self: Damageable, is_network_authority: boolean)) @Triggered when the local Player gets/loses network authority over this actor
 ---@overload fun(event_name: "Respawn", callback: fun(self: Damageable)) @When Entity Respawns
 ---@overload fun(event_name: "Spawn", callback: fun(self: Damageable)) @Triggered when an Entity is spawned/created
----@overload fun(event_name: "TakeDamage", callback: fun(self: Damageable, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?) @Triggered when this Entity takes damage
+---@overload fun(event_name: "TakeDamage", callback: fun(self: Damageable, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?) @Triggered when this Entity takes damage
 ---@overload fun(event_name: "ValueChange", callback: fun(self: Damageable, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function Damageable.Unsubscribe(event_name, callback) end
 
@@ -3519,11 +3527,19 @@ function Entity.IsChildOf(class) end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/entity#static-function-subscriberemote">docs</a>
 ---
----Subscribes to a custom event called from server
+---Subscribes to a custom event called from the other side, for all entities of this Class
 ---@param event_name string @Name of the event to subscribe to
 ---@param callback function @Function to call when the event is triggered
 ---@return function @Callback that was passed (useful for unsubscribing later if your callback is an anonymous function)
 function Entity.SubscribeRemote(event_name, callback) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/entity#static-function-unsubscriberemote">docs</a>
+---
+---Unsubscribes all callbacks subscribed with <code>SubscribeRemote</code> to this event in this Class within this Package, or only the callback passed
+---@param event_name string @Name of the event to unsubscribe from
+---@param callback? function @Optional callback to unsubscribe (Default: nil)
+function Entity.UnsubscribeRemote(event_name, callback) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/entity#function-broadcastremoteevent">docs</a>
@@ -3555,7 +3571,7 @@ function Entity:BroadcastRemoteInRadiusEvent(event_name, radius, reliability, ..
 function Entity:CallRemoteEvent(event_name, player, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
----<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/entity#function-callremoteevent">docs</a>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/entity#function-callremoteevent-client">docs</a>
 ---
 ---Calls a custom remote event directly on this entity
 ---@param event_name string @The Event Name to trigger the event
@@ -3670,11 +3686,19 @@ function Entity:SetValue(key, value, sync_on_clients) end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/entity#function-subscriberemote">docs</a>
 ---
----Subscribes to a custom event called from server on this specific entity
+---Subscribes to a custom event called from the other side on this specific entity
 ---@param event_name string @Name of the event to subscribe to
 ---@param callback function @Function to call when the event is triggered
 ---@return function @Callback that was passed (useful for unsubscribing later if your callback is an anonymous function)
 function Entity:SubscribeRemote(event_name, callback) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/entity#function-unsubscriberemote">docs</a>
+---
+---Unsubscribes all callbacks subscribed with <code>SubscribeRemote</code> to this event in this Entity within this Package, or only the callback passed
+---@param event_name string @Name of the event to unsubscribe from
+---@param callback? function @Optional callback to unsubscribe (Default: nil)
+function Entity:UnsubscribeRemote(event_name, callback) end
 
 
 ---Subscribe to an event
@@ -3786,7 +3810,7 @@ function Events.Call(event_name, ...) end
 function Events.CallRemote(event_name, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
----<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/events#static-function-callremote">docs</a>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/events#static-function-callremote-server">docs</a>
 ---
 ---Triggers a remote custom Event from the Server to the Client (Server ➔ Client)<br/><br/>Must be caught using <code>Events.SubscribeRemote()</code>
 ---@param event_name string @The Event Name to trigger the event
@@ -4346,7 +4370,7 @@ function Grenade:SetTimeToExplode(time) end
 ---@overload fun(event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(event_name: "Destroy", callback: fun(self: Grenade)): fun(self: Grenade) @Triggered when an Entity is destroyed
 ---@overload fun(event_name: "DimensionChange", callback: fun(self: Grenade, old_dimension: integer, new_dimension: integer)): fun(self: Grenade, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
----@overload fun(event_name: "Drop", callback: fun(self: Grenade, character: Character, was_triggered_by_player: boolean)): fun(self: Grenade, character: Character, was_triggered_by_player: boolean) @When a Character drops this Pickable
+---@overload fun(event_name: "Drop", callback: fun(self: Grenade, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)): fun(self: Grenade, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean) @When a Character drops this Pickable
 ---@overload fun(event_name: "EnterWater", callback: fun(self: Grenade)): fun(self: Grenade) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(event_name: "Explode", callback: fun(self: Grenade)): fun(self: Grenade) @Triggered when the grenade has exploded
 ---@overload fun(event_name: "Hit", callback: fun(self: Grenade, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)): fun(self: Grenade, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor) @When this Pickable hits something
@@ -4369,7 +4393,7 @@ function Grenade.Subscribe(event_name, callback) end
 ---@overload fun(self: Grenade, event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(self: Grenade, event_name: "Destroy", callback: fun(self: Grenade)): fun(self: Grenade) @Triggered when an Entity is destroyed
 ---@overload fun(self: Grenade, event_name: "DimensionChange", callback: fun(self: Grenade, old_dimension: integer, new_dimension: integer)): fun(self: Grenade, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
----@overload fun(self: Grenade, event_name: "Drop", callback: fun(self: Grenade, character: Character, was_triggered_by_player: boolean)): fun(self: Grenade, character: Character, was_triggered_by_player: boolean) @When a Character drops this Pickable
+---@overload fun(self: Grenade, event_name: "Drop", callback: fun(self: Grenade, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)): fun(self: Grenade, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean) @When a Character drops this Pickable
 ---@overload fun(self: Grenade, event_name: "EnterWater", callback: fun(self: Grenade)): fun(self: Grenade) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(self: Grenade, event_name: "Explode", callback: fun(self: Grenade)): fun(self: Grenade) @Triggered when the grenade has exploded
 ---@overload fun(self: Grenade, event_name: "Hit", callback: fun(self: Grenade, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)): fun(self: Grenade, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor) @When this Pickable hits something
@@ -4390,7 +4414,7 @@ function Grenade:Subscribe(event_name, callback) end
 ---@overload fun(self: Grenade, event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(self: Grenade, event_name: "Destroy", callback: fun(self: Grenade)) @Triggered when an Entity is destroyed
 ---@overload fun(self: Grenade, event_name: "DimensionChange", callback: fun(self: Grenade, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
----@overload fun(self: Grenade, event_name: "Drop", callback: fun(self: Grenade, character: Character, was_triggered_by_player: boolean)) @When a Character drops this Pickable
+---@overload fun(self: Grenade, event_name: "Drop", callback: fun(self: Grenade, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)) @When a Character drops this Pickable
 ---@overload fun(self: Grenade, event_name: "EnterWater", callback: fun(self: Grenade)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(self: Grenade, event_name: "Explode", callback: fun(self: Grenade)) @Triggered when the grenade has exploded
 ---@overload fun(self: Grenade, event_name: "Hit", callback: fun(self: Grenade, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)) @When this Pickable hits something
@@ -4412,7 +4436,7 @@ function Grenade:Unsubscribe(event_name, callback) end
 ---@overload fun(event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(event_name: "Destroy", callback: fun(self: Grenade)) @Triggered when an Entity is destroyed
 ---@overload fun(event_name: "DimensionChange", callback: fun(self: Grenade, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
----@overload fun(event_name: "Drop", callback: fun(self: Grenade, character: Character, was_triggered_by_player: boolean)) @When a Character drops this Pickable
+---@overload fun(event_name: "Drop", callback: fun(self: Grenade, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)) @When a Character drops this Pickable
 ---@overload fun(event_name: "EnterWater", callback: fun(self: Grenade)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(event_name: "Explode", callback: fun(self: Grenade)) @Triggered when the grenade has exploded
 ---@overload fun(event_name: "Hit", callback: fun(self: Grenade, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)) @When this Pickable hits something
@@ -5153,7 +5177,7 @@ function Melee:SetSoundUse(asset_path) end
 ---@overload fun(event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(event_name: "Destroy", callback: fun(self: Melee)): fun(self: Melee) @Triggered when an Entity is destroyed
 ---@overload fun(event_name: "DimensionChange", callback: fun(self: Melee, old_dimension: integer, new_dimension: integer)): fun(self: Melee, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
----@overload fun(event_name: "Drop", callback: fun(self: Melee, character: Character, was_triggered_by_player: boolean)): fun(self: Melee, character: Character, was_triggered_by_player: boolean) @When a Character drops this Pickable
+---@overload fun(event_name: "Drop", callback: fun(self: Melee, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)): fun(self: Melee, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean) @When a Character drops this Pickable
 ---@overload fun(event_name: "EnterWater", callback: fun(self: Melee)): fun(self: Melee) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(event_name: "Hit", callback: fun(self: Melee, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)): fun(self: Melee, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor) @When this Pickable hits something
 ---@overload fun(event_name: "Interact", callback: fun(self: Melee, character: Character): boolean?): fun(self: Melee, character: Character): boolean? @Triggered when a Character interacts with this Pickable (i.e. tries to pick it up)
@@ -5175,7 +5199,7 @@ function Melee.Subscribe(event_name, callback) end
 ---@overload fun(self: Melee, event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(self: Melee, event_name: "Destroy", callback: fun(self: Melee)): fun(self: Melee) @Triggered when an Entity is destroyed
 ---@overload fun(self: Melee, event_name: "DimensionChange", callback: fun(self: Melee, old_dimension: integer, new_dimension: integer)): fun(self: Melee, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
----@overload fun(self: Melee, event_name: "Drop", callback: fun(self: Melee, character: Character, was_triggered_by_player: boolean)): fun(self: Melee, character: Character, was_triggered_by_player: boolean) @When a Character drops this Pickable
+---@overload fun(self: Melee, event_name: "Drop", callback: fun(self: Melee, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)): fun(self: Melee, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean) @When a Character drops this Pickable
 ---@overload fun(self: Melee, event_name: "EnterWater", callback: fun(self: Melee)): fun(self: Melee) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(self: Melee, event_name: "Hit", callback: fun(self: Melee, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)): fun(self: Melee, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor) @When this Pickable hits something
 ---@overload fun(self: Melee, event_name: "Interact", callback: fun(self: Melee, character: Character): boolean?): fun(self: Melee, character: Character): boolean? @Triggered when a Character interacts with this Pickable (i.e. tries to pick it up)
@@ -5195,7 +5219,7 @@ function Melee:Subscribe(event_name, callback) end
 ---@overload fun(self: Melee, event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(self: Melee, event_name: "Destroy", callback: fun(self: Melee)) @Triggered when an Entity is destroyed
 ---@overload fun(self: Melee, event_name: "DimensionChange", callback: fun(self: Melee, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
----@overload fun(self: Melee, event_name: "Drop", callback: fun(self: Melee, character: Character, was_triggered_by_player: boolean)) @When a Character drops this Pickable
+---@overload fun(self: Melee, event_name: "Drop", callback: fun(self: Melee, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)) @When a Character drops this Pickable
 ---@overload fun(self: Melee, event_name: "EnterWater", callback: fun(self: Melee)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(self: Melee, event_name: "Hit", callback: fun(self: Melee, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)) @When this Pickable hits something
 ---@overload fun(self: Melee, event_name: "Interact", callback: fun(self: Melee, character: Character): boolean?) @Triggered when a Character interacts with this Pickable (i.e. tries to pick it up)
@@ -5216,7 +5240,7 @@ function Melee:Unsubscribe(event_name, callback) end
 ---@overload fun(event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(event_name: "Destroy", callback: fun(self: Melee)) @Triggered when an Entity is destroyed
 ---@overload fun(event_name: "DimensionChange", callback: fun(self: Melee, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
----@overload fun(event_name: "Drop", callback: fun(self: Melee, character: Character, was_triggered_by_player: boolean)) @When a Character drops this Pickable
+---@overload fun(event_name: "Drop", callback: fun(self: Melee, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)) @When a Character drops this Pickable
 ---@overload fun(event_name: "EnterWater", callback: fun(self: Melee)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(event_name: "Hit", callback: fun(self: Melee, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)) @When this Pickable hits something
 ---@overload fun(event_name: "Interact", callback: fun(self: Melee, character: Character): boolean?) @Triggered when a Character interacts with this Pickable (i.e. tries to pick it up)
@@ -6049,6 +6073,14 @@ function Pawn:GetAllSkeletalMeshAttached() end
 ---@return string[] @the key as the Attached ID, and the value as the Asset Path
 function Pawn:GetAllStaticMeshAttached() end
 
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-getbonevelocity">docs</a>
+---
+---Gets the current velocity of a bone, in world space<br/><br/>Meant for bones simulating physics (e.g. in ragdoll). Each client simulates the bones on its own, so the value may differ a bit between players
+---@param bone string @Name of the bone, it must have a body in the Physics Asset
+---@return Vector @Velocity of the bone, or zero if the bone is not found or has no physics body
+function Pawn:GetBoneVelocity(bone) end
+
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/authority-only.png" height="21"> <b>[Authority Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-getbrakingsettings">docs</a>
 ---
@@ -6135,6 +6167,22 @@ function Pawn:GetMovingTo() end
 function Pawn:GetPlayer() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-getskeletalmeshattached">docs</a>
+---
+---Gets the settings of a Skeletal Mesh attached to this entity<br/><br/>Returns what AddSkeletalMeshAttached takes, so it can be attached to another entity by passing <code>path</code>, <code>socket</code> and <code>options</code> to it
+---@param id string @Unique ID of the SkeletalMesh set with AddSkeletalMeshAttached
+---@return { path: string, socket: string, options: table }? @Its settings, or nil if there is none with this ID
+function Pawn:GetSkeletalMeshAttached(id) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-getstaticmeshattached">docs</a>
+---
+---Gets the settings of a Static Mesh attached to this entity<br/><br/>Returns what AddStaticMeshAttached takes, so it can be attached to another entity by passing <code>path</code>, <code>socket</code> and <code>options</code> to it
+---@param id string @Unique ID of the StaticMesh set with AddStaticMeshAttached
+---@return { path: string, socket: string, options: table }? @Its settings, or nil if there is none with this ID
+function Pawn:GetStaticMeshAttached(id) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-getteam">docs</a>
 ---
 ---Gets the Team of this Pawn
@@ -6195,6 +6243,13 @@ function Pawn:RemoveSkeletalMeshAttached(id) end
 ---Removes, if it exists, a StaticMesh from this entity given its custom ID
 ---@param id string @Unique ID of the StaticMesh to remove
 function Pawn:RemoveStaticMeshAttached(id) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-resetjointsettings">docs</a>
+---
+---Resets what was changed with <code>SetJointSettings</code>, back to the values of the Physics Asset
+---@param bone? string @Name of the child bone of the joint, or empty to reset all of them (Default: "")
+function Pawn:ResetJointSettings(bone) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/authority-only.png" height="21"> <b>[Authority Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-setaiavoidancesettings">docs</a>
@@ -6268,6 +6323,14 @@ function Pawn:SetGravityScale(gravity_scale) end
 ---Sets if the character will react to damage by applying small dynamic ragdoll effect to local bones damaged
 ---@param is_enabled boolean @Whether the character will react to damage by applying small dynamic ragdoll effect to local bones damaged
 function Pawn:SetHitReactionEnabled(is_enabled) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-setjointsettings">docs</a>
+---
+---Changes the motor and the angle limits of a ragdoll joint, over the values of the Physics Asset<br/><br/>The motor works like a muscle: it pulls the bone to a target rotation while the physics keeps running. It needs <code>motor_stiffness</code> above 0 to pull<br/><br/>It only has effect while the bone is simulating physics (e.g. in ragdoll), but can be set at any time and is kept until <code>ResetJointSettings</code> is called, even if the mesh or the Physics Asset changes<br/><br/>It is not synced: each client simulates its own ragdoll, so call it on every client which should see it
+---@param bone string @Name of the child bone of the joint (e.g. <code>lowerarm_r</code> for the right elbow), it must have a joint in the Physics Asset
+---@param settings { motor_target: Rotator, motor_stiffness: number, motor_damping: number, swing1_limit: number, swing2_limit: number, twist_limit: number } @Settings to change, any key left out keeps its current value
+function Pawn:SetJointSettings(bone, settings) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/authority-only.png" height="21"> <b>[Authority Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pawn#function-setjumpzvelocity">docs</a>
@@ -6355,7 +6418,7 @@ function Pawn:UnHideBone(bone_name) end
 ---@overload fun(event_name: "Possess", callback: fun(self: Pawn, player: Player)): fun(self: Pawn, player: Player) @When this Pawn is possessed by a Player
 ---@overload fun(event_name: "Respawn", callback: fun(self: Pawn)): fun(self: Pawn) @When Entity Respawns
 ---@overload fun(event_name: "Spawn", callback: fun(self: Pawn)): fun(self: Pawn) @Triggered when an Entity is spawned/created
----@overload fun(event_name: "TakeDamage", callback: fun(self: Pawn, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?): fun(self: Pawn, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number? @Triggered when this Entity takes damage
+---@overload fun(event_name: "TakeDamage", callback: fun(self: Pawn, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?): fun(self: Pawn, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number? @Triggered when this Entity takes damage
 ---@overload fun(event_name: "UnPossess", callback: fun(self: Pawn, old_player: Player)): fun(self: Pawn, old_player: Player) @When this Pawn is unpossessed by a Player
 ---@overload fun(event_name: "ValueChange", callback: fun(self: Pawn, key: string, value: any)): fun(self: Pawn, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function Pawn.Subscribe(event_name, callback) end
@@ -6379,7 +6442,7 @@ function Pawn.Subscribe(event_name, callback) end
 ---@overload fun(self: Pawn, event_name: "Possess", callback: fun(self: Pawn, player: Player)): fun(self: Pawn, player: Player) @When this Pawn is possessed by a Player
 ---@overload fun(self: Pawn, event_name: "Respawn", callback: fun(self: Pawn)): fun(self: Pawn) @When Entity Respawns
 ---@overload fun(self: Pawn, event_name: "Spawn", callback: fun(self: Pawn)): fun(self: Pawn) @Triggered when an Entity is spawned/created
----@overload fun(self: Pawn, event_name: "TakeDamage", callback: fun(self: Pawn, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?): fun(self: Pawn, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number? @Triggered when this Entity takes damage
+---@overload fun(self: Pawn, event_name: "TakeDamage", callback: fun(self: Pawn, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?): fun(self: Pawn, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number? @Triggered when this Entity takes damage
 ---@overload fun(self: Pawn, event_name: "UnPossess", callback: fun(self: Pawn, old_player: Player)): fun(self: Pawn, old_player: Player) @When this Pawn is unpossessed by a Player
 ---@overload fun(self: Pawn, event_name: "ValueChange", callback: fun(self: Pawn, key: string, value: any)): fun(self: Pawn, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function Pawn:Subscribe(event_name, callback) end
@@ -6401,7 +6464,7 @@ function Pawn:Subscribe(event_name, callback) end
 ---@overload fun(self: Pawn, event_name: "Possess", callback: fun(self: Pawn, player: Player)) @When this Pawn is possessed by a Player
 ---@overload fun(self: Pawn, event_name: "Respawn", callback: fun(self: Pawn)) @When Entity Respawns
 ---@overload fun(self: Pawn, event_name: "Spawn", callback: fun(self: Pawn)) @Triggered when an Entity is spawned/created
----@overload fun(self: Pawn, event_name: "TakeDamage", callback: fun(self: Pawn, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?) @Triggered when this Entity takes damage
+---@overload fun(self: Pawn, event_name: "TakeDamage", callback: fun(self: Pawn, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?) @Triggered when this Entity takes damage
 ---@overload fun(self: Pawn, event_name: "UnPossess", callback: fun(self: Pawn, old_player: Player)) @When this Pawn is unpossessed by a Player
 ---@overload fun(self: Pawn, event_name: "ValueChange", callback: fun(self: Pawn, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function Pawn:Unsubscribe(event_name, callback) end
@@ -6424,7 +6487,7 @@ function Pawn:Unsubscribe(event_name, callback) end
 ---@overload fun(event_name: "Possess", callback: fun(self: Pawn, player: Player)) @When this Pawn is possessed by a Player
 ---@overload fun(event_name: "Respawn", callback: fun(self: Pawn)) @When Entity Respawns
 ---@overload fun(event_name: "Spawn", callback: fun(self: Pawn)) @Triggered when an Entity is spawned/created
----@overload fun(event_name: "TakeDamage", callback: fun(self: Pawn, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?) @Triggered when this Entity takes damage
+---@overload fun(event_name: "TakeDamage", callback: fun(self: Pawn, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?) @Triggered when this Entity takes damage
 ---@overload fun(event_name: "UnPossess", callback: fun(self: Pawn, old_player: Player)) @When this Pawn is unpossessed by a Player
 ---@overload fun(event_name: "ValueChange", callback: fun(self: Pawn, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function Pawn.Unsubscribe(event_name, callback) end
@@ -6519,6 +6582,22 @@ function Pickable:GetHandlingMode() end
 ---Gets the name of the asset this Pickable uses
 ---@return string @Name of the asset this Pickable uses
 function Pickable:GetMesh() end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pickable#function-getskeletalmeshattached">docs</a>
+---
+---Gets the settings of a Skeletal Mesh attached to this entity<br/><br/>Returns what AddSkeletalMeshAttached takes, so it can be attached to another entity by passing <code>path</code>, <code>socket</code> and <code>options</code> to it
+---@param id string @Unique ID of the SkeletalMesh set with AddSkeletalMeshAttached
+---@return { path: string, socket: string, options: table }? @Its settings, or nil if there is none with this ID
+function Pickable:GetSkeletalMeshAttached(id) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pickable#function-getstaticmeshattached">docs</a>
+---
+---Gets the settings of a Static Mesh attached to this entity<br/><br/>Returns what AddStaticMeshAttached takes, so it can be attached to another entity by passing <code>path</code>, <code>socket</code> and <code>options</code> to it
+---@param id string @Unique ID of the StaticMesh set with AddStaticMeshAttached
+---@return { path: string, socket: string, options: table }? @Its settings, or nil if there is none with this ID
+function Pickable:GetStaticMeshAttached(id) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/pickable#function-pulluse">docs</a>
@@ -6623,7 +6702,7 @@ function Pickable:SetStaticMeshAttachedTransform(id, relative_location, relative
 ---@overload fun(event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(event_name: "Destroy", callback: fun(self: Pickable)): fun(self: Pickable) @Triggered when an Entity is destroyed
 ---@overload fun(event_name: "DimensionChange", callback: fun(self: Pickable, old_dimension: integer, new_dimension: integer)): fun(self: Pickable, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
----@overload fun(event_name: "Drop", callback: fun(self: Pickable, character: Character, was_triggered_by_player: boolean)): fun(self: Pickable, character: Character, was_triggered_by_player: boolean) @When a Character drops this Pickable
+---@overload fun(event_name: "Drop", callback: fun(self: Pickable, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)): fun(self: Pickable, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean) @When a Character drops this Pickable
 ---@overload fun(event_name: "EnterWater", callback: fun(self: Pickable)): fun(self: Pickable) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(event_name: "Hit", callback: fun(self: Pickable, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)): fun(self: Pickable, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor) @When this Pickable hits something
 ---@overload fun(event_name: "Interact", callback: fun(self: Pickable, character: Character): boolean?): fun(self: Pickable, character: Character): boolean? @Triggered when a Character interacts with this Pickable (i.e. tries to pick it up)
@@ -6644,7 +6723,7 @@ function Pickable.Subscribe(event_name, callback) end
 ---@overload fun(self: Pickable, event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(self: Pickable, event_name: "Destroy", callback: fun(self: Pickable)): fun(self: Pickable) @Triggered when an Entity is destroyed
 ---@overload fun(self: Pickable, event_name: "DimensionChange", callback: fun(self: Pickable, old_dimension: integer, new_dimension: integer)): fun(self: Pickable, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
----@overload fun(self: Pickable, event_name: "Drop", callback: fun(self: Pickable, character: Character, was_triggered_by_player: boolean)): fun(self: Pickable, character: Character, was_triggered_by_player: boolean) @When a Character drops this Pickable
+---@overload fun(self: Pickable, event_name: "Drop", callback: fun(self: Pickable, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)): fun(self: Pickable, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean) @When a Character drops this Pickable
 ---@overload fun(self: Pickable, event_name: "EnterWater", callback: fun(self: Pickable)): fun(self: Pickable) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(self: Pickable, event_name: "Hit", callback: fun(self: Pickable, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)): fun(self: Pickable, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor) @When this Pickable hits something
 ---@overload fun(self: Pickable, event_name: "Interact", callback: fun(self: Pickable, character: Character): boolean?): fun(self: Pickable, character: Character): boolean? @Triggered when a Character interacts with this Pickable (i.e. tries to pick it up)
@@ -6663,7 +6742,7 @@ function Pickable:Subscribe(event_name, callback) end
 ---@overload fun(self: Pickable, event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(self: Pickable, event_name: "Destroy", callback: fun(self: Pickable)) @Triggered when an Entity is destroyed
 ---@overload fun(self: Pickable, event_name: "DimensionChange", callback: fun(self: Pickable, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
----@overload fun(self: Pickable, event_name: "Drop", callback: fun(self: Pickable, character: Character, was_triggered_by_player: boolean)) @When a Character drops this Pickable
+---@overload fun(self: Pickable, event_name: "Drop", callback: fun(self: Pickable, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)) @When a Character drops this Pickable
 ---@overload fun(self: Pickable, event_name: "EnterWater", callback: fun(self: Pickable)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(self: Pickable, event_name: "Hit", callback: fun(self: Pickable, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)) @When this Pickable hits something
 ---@overload fun(self: Pickable, event_name: "Interact", callback: fun(self: Pickable, character: Character): boolean?) @Triggered when a Character interacts with this Pickable (i.e. tries to pick it up)
@@ -6683,7 +6762,7 @@ function Pickable:Unsubscribe(event_name, callback) end
 ---@overload fun(event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(event_name: "Destroy", callback: fun(self: Pickable)) @Triggered when an Entity is destroyed
 ---@overload fun(event_name: "DimensionChange", callback: fun(self: Pickable, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
----@overload fun(event_name: "Drop", callback: fun(self: Pickable, character: Character, was_triggered_by_player: boolean)) @When a Character drops this Pickable
+---@overload fun(event_name: "Drop", callback: fun(self: Pickable, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)) @When a Character drops this Pickable
 ---@overload fun(event_name: "EnterWater", callback: fun(self: Pickable)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(event_name: "Hit", callback: fun(self: Pickable, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)) @When this Pickable hits something
 ---@overload fun(event_name: "Interact", callback: fun(self: Pickable, character: Character): boolean?) @Triggered when a Character interacts with this Pickable (i.e. tries to pick it up)
@@ -9505,7 +9584,7 @@ TOML = {}
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/utility-libraries/toml#static-function-dump">docs</a>
 ---
----Returns a string representing value encoded in TOML<br/><br/>TOML has no <code>null</code>, so <code>nil</code> values, functions and a table that references itself or one of its parent tables (cyclic table) are left out. Metatables are not encoded, only the table's own fields
+---Returns a string representing value encoded in TOML<br/><br/>TOML has no <code>null</code>, so <code>nil</code> values, functions, entities and a table that references itself or one of its parent tables (cyclic table) are left out. TOML keys are always text, so an integer key is read back as a <code>string</code>. Metatables are not encoded, only the table's own fields
 ---@param value table @the table that will become TOML
 ---@return string @the table in TOML
 function TOML.Dump(value) end
@@ -10150,6 +10229,22 @@ function Vehicle:GetPassenger(seat) end
 function Vehicle:GetPassengers() end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/vehicle#function-getskeletalmeshattached">docs</a>
+---
+---Gets the settings of a Skeletal Mesh attached to this entity<br/><br/>Returns what AddSkeletalMeshAttached takes, so it can be attached to another entity by passing <code>path</code>, <code>socket</code> and <code>options</code> to it
+---@param id string @Unique ID of the SkeletalMesh set with AddSkeletalMeshAttached
+---@return { path: string, socket: string, options: table }? @Its settings, or nil if there is none with this ID
+function Vehicle:GetSkeletalMeshAttached(id) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/vehicle#function-getstaticmeshattached">docs</a>
+---
+---Gets the settings of a Static Mesh attached to this entity<br/><br/>Returns what AddStaticMeshAttached takes, so it can be attached to another entity by passing <code>path</code>, <code>socket</code> and <code>options</code> to it
+---@param id string @Unique ID of the StaticMesh set with AddStaticMeshAttached
+---@return { path: string, socket: string, options: table }? @Its settings, or nil if there is none with this ID
+function Vehicle:GetStaticMeshAttached(id) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/vehicle#function-hidebone">docs</a>
 ---
 ---Hides a bone of this Vehicle
@@ -10315,7 +10410,7 @@ function Vehicle:UnHideBone(bone_name) end
 ---@overload fun(event_name: "NetworkAuthorityChange", callback: fun(self: Vehicle, is_network_authority: boolean)): fun(self: Vehicle, is_network_authority: boolean) @Triggered when the local Player gets/loses network authority over this actor
 ---@overload fun(event_name: "Respawn", callback: fun(self: Vehicle)): fun(self: Vehicle) @When Entity Respawns
 ---@overload fun(event_name: "Spawn", callback: fun(self: Vehicle)): fun(self: Vehicle) @Triggered when an Entity is spawned/created
----@overload fun(event_name: "TakeDamage", callback: fun(self: Vehicle, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?): fun(self: Vehicle, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number? @Triggered when this Entity takes damage
+---@overload fun(event_name: "TakeDamage", callback: fun(self: Vehicle, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?): fun(self: Vehicle, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number? @Triggered when this Entity takes damage
 ---@overload fun(event_name: "ValueChange", callback: fun(self: Vehicle, key: string, value: any)): fun(self: Vehicle, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function Vehicle.Subscribe(event_name, callback) end
 
@@ -10341,7 +10436,7 @@ function Vehicle.Subscribe(event_name, callback) end
 ---@overload fun(self: Vehicle, event_name: "NetworkAuthorityChange", callback: fun(self: Vehicle, is_network_authority: boolean)): fun(self: Vehicle, is_network_authority: boolean) @Triggered when the local Player gets/loses network authority over this actor
 ---@overload fun(self: Vehicle, event_name: "Respawn", callback: fun(self: Vehicle)): fun(self: Vehicle) @When Entity Respawns
 ---@overload fun(self: Vehicle, event_name: "Spawn", callback: fun(self: Vehicle)): fun(self: Vehicle) @Triggered when an Entity is spawned/created
----@overload fun(self: Vehicle, event_name: "TakeDamage", callback: fun(self: Vehicle, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?): fun(self: Vehicle, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number? @Triggered when this Entity takes damage
+---@overload fun(self: Vehicle, event_name: "TakeDamage", callback: fun(self: Vehicle, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?): fun(self: Vehicle, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number? @Triggered when this Entity takes damage
 ---@overload fun(self: Vehicle, event_name: "ValueChange", callback: fun(self: Vehicle, key: string, value: any)): fun(self: Vehicle, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function Vehicle:Subscribe(event_name, callback) end
 
@@ -10365,7 +10460,7 @@ function Vehicle:Subscribe(event_name, callback) end
 ---@overload fun(self: Vehicle, event_name: "NetworkAuthorityChange", callback: fun(self: Vehicle, is_network_authority: boolean)) @Triggered when the local Player gets/loses network authority over this actor
 ---@overload fun(self: Vehicle, event_name: "Respawn", callback: fun(self: Vehicle)) @When Entity Respawns
 ---@overload fun(self: Vehicle, event_name: "Spawn", callback: fun(self: Vehicle)) @Triggered when an Entity is spawned/created
----@overload fun(self: Vehicle, event_name: "TakeDamage", callback: fun(self: Vehicle, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?) @Triggered when this Entity takes damage
+---@overload fun(self: Vehicle, event_name: "TakeDamage", callback: fun(self: Vehicle, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?) @Triggered when this Entity takes damage
 ---@overload fun(self: Vehicle, event_name: "ValueChange", callback: fun(self: Vehicle, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function Vehicle:Unsubscribe(event_name, callback) end
 
@@ -10390,7 +10485,7 @@ function Vehicle:Unsubscribe(event_name, callback) end
 ---@overload fun(event_name: "NetworkAuthorityChange", callback: fun(self: Vehicle, is_network_authority: boolean)) @Triggered when the local Player gets/loses network authority over this actor
 ---@overload fun(event_name: "Respawn", callback: fun(self: Vehicle)) @When Entity Respawns
 ---@overload fun(event_name: "Spawn", callback: fun(self: Vehicle)) @Triggered when an Entity is spawned/created
----@overload fun(event_name: "TakeDamage", callback: fun(self: Vehicle, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?) @Triggered when this Entity takes damage
+---@overload fun(event_name: "TakeDamage", callback: fun(self: Vehicle, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?) @Triggered when this Entity takes damage
 ---@overload fun(event_name: "ValueChange", callback: fun(self: Vehicle, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function Vehicle.Unsubscribe(event_name, callback) end
 
@@ -10708,7 +10803,7 @@ function VehicleWheeled:SetWheel(index, settings) end
 ---@overload fun(event_name: "NetworkAuthorityChange", callback: fun(self: VehicleWheeled, is_network_authority: boolean)): fun(self: VehicleWheeled, is_network_authority: boolean) @Triggered when the local Player gets/loses network authority over this actor
 ---@overload fun(event_name: "Respawn", callback: fun(self: VehicleWheeled)): fun(self: VehicleWheeled) @When Entity Respawns
 ---@overload fun(event_name: "Spawn", callback: fun(self: VehicleWheeled)): fun(self: VehicleWheeled) @Triggered when an Entity is spawned/created
----@overload fun(event_name: "TakeDamage", callback: fun(self: VehicleWheeled, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?): fun(self: VehicleWheeled, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number? @Triggered when this Entity takes damage
+---@overload fun(event_name: "TakeDamage", callback: fun(self: VehicleWheeled, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?): fun(self: VehicleWheeled, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number? @Triggered when this Entity takes damage
 ---@overload fun(event_name: "TireFlat", callback: fun(self: VehicleWheeled, wheel_index: integer, is_flat: boolean)): fun(self: VehicleWheeled, wheel_index: integer, is_flat: boolean) @Triggered when a Tire goes flat or is restored<br/><br/>Fires when the flat state of a tire actually changes, by damage or by <code>SetTireFlat</code>. Note that "Respawn" event restores all tires
 ---@overload fun(event_name: "ValueChange", callback: fun(self: VehicleWheeled, key: string, value: any)): fun(self: VehicleWheeled, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function VehicleWheeled.Subscribe(event_name, callback) end
@@ -10736,7 +10831,7 @@ function VehicleWheeled.Subscribe(event_name, callback) end
 ---@overload fun(self: VehicleWheeled, event_name: "NetworkAuthorityChange", callback: fun(self: VehicleWheeled, is_network_authority: boolean)): fun(self: VehicleWheeled, is_network_authority: boolean) @Triggered when the local Player gets/loses network authority over this actor
 ---@overload fun(self: VehicleWheeled, event_name: "Respawn", callback: fun(self: VehicleWheeled)): fun(self: VehicleWheeled) @When Entity Respawns
 ---@overload fun(self: VehicleWheeled, event_name: "Spawn", callback: fun(self: VehicleWheeled)): fun(self: VehicleWheeled) @Triggered when an Entity is spawned/created
----@overload fun(self: VehicleWheeled, event_name: "TakeDamage", callback: fun(self: VehicleWheeled, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?): fun(self: VehicleWheeled, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number? @Triggered when this Entity takes damage
+---@overload fun(self: VehicleWheeled, event_name: "TakeDamage", callback: fun(self: VehicleWheeled, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?): fun(self: VehicleWheeled, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number? @Triggered when this Entity takes damage
 ---@overload fun(self: VehicleWheeled, event_name: "TireFlat", callback: fun(self: VehicleWheeled, wheel_index: integer, is_flat: boolean)): fun(self: VehicleWheeled, wheel_index: integer, is_flat: boolean) @Triggered when a Tire goes flat or is restored<br/><br/>Fires when the flat state of a tire actually changes, by damage or by <code>SetTireFlat</code>. Note that "Respawn" event restores all tires
 ---@overload fun(self: VehicleWheeled, event_name: "ValueChange", callback: fun(self: VehicleWheeled, key: string, value: any)): fun(self: VehicleWheeled, key: string, value: any) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function VehicleWheeled:Subscribe(event_name, callback) end
@@ -10762,7 +10857,7 @@ function VehicleWheeled:Subscribe(event_name, callback) end
 ---@overload fun(self: VehicleWheeled, event_name: "NetworkAuthorityChange", callback: fun(self: VehicleWheeled, is_network_authority: boolean)) @Triggered when the local Player gets/loses network authority over this actor
 ---@overload fun(self: VehicleWheeled, event_name: "Respawn", callback: fun(self: VehicleWheeled)) @When Entity Respawns
 ---@overload fun(self: VehicleWheeled, event_name: "Spawn", callback: fun(self: VehicleWheeled)) @Triggered when an Entity is spawned/created
----@overload fun(self: VehicleWheeled, event_name: "TakeDamage", callback: fun(self: VehicleWheeled, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?) @Triggered when this Entity takes damage
+---@overload fun(self: VehicleWheeled, event_name: "TakeDamage", callback: fun(self: VehicleWheeled, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?) @Triggered when this Entity takes damage
 ---@overload fun(self: VehicleWheeled, event_name: "TireFlat", callback: fun(self: VehicleWheeled, wheel_index: integer, is_flat: boolean)) @Triggered when a Tire goes flat or is restored<br/><br/>Fires when the flat state of a tire actually changes, by damage or by <code>SetTireFlat</code>. Note that "Respawn" event restores all tires
 ---@overload fun(self: VehicleWheeled, event_name: "ValueChange", callback: fun(self: VehicleWheeled, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function VehicleWheeled:Unsubscribe(event_name, callback) end
@@ -10789,7 +10884,7 @@ function VehicleWheeled:Unsubscribe(event_name, callback) end
 ---@overload fun(event_name: "NetworkAuthorityChange", callback: fun(self: VehicleWheeled, is_network_authority: boolean)) @Triggered when the local Player gets/loses network authority over this actor
 ---@overload fun(event_name: "Respawn", callback: fun(self: VehicleWheeled)) @When Entity Respawns
 ---@overload fun(event_name: "Spawn", callback: fun(self: VehicleWheeled)) @Triggered when an Entity is spawned/created
----@overload fun(event_name: "TakeDamage", callback: fun(self: VehicleWheeled, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator: Player, causer: any): number?) @Triggered when this Entity takes damage
+---@overload fun(event_name: "TakeDamage", callback: fun(self: VehicleWheeled, damage: integer, bone: string, type: DamageType, from_direction: Vector, instigator?: Player, causer: any): number?) @Triggered when this Entity takes damage
 ---@overload fun(event_name: "TireFlat", callback: fun(self: VehicleWheeled, wheel_index: integer, is_flat: boolean)) @Triggered when a Tire goes flat or is restored<br/><br/>Fires when the flat state of a tire actually changes, by damage or by <code>SetTireFlat</code>. Note that "Respawn" event restores all tires
 ---@overload fun(event_name: "ValueChange", callback: fun(self: VehicleWheeled, key: string, value: any)) @Triggered when an Entity has a value changed with <code>:SetValue()</code>
 function VehicleWheeled.Unsubscribe(event_name, callback) end
@@ -10827,7 +10922,7 @@ function Viewport.GetViewportScale() end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/viewport#static-function-getviewportsize">docs</a>
 ---
----Gets the size of viewport
+---Gets the size of viewport<br/><br/>It is always the whole window, even if <code>Viewport.SetRenderArea</code> draws the world in a part of it. To know where the player is aiming, use <code>Player:GetCameraLocation()</code> and <code>Player:GetCameraRotation()</code> instead of the center of the viewport
 ---@return Vector2D @The size of viewport
 function Viewport.GetViewportSize() end
 
@@ -10891,6 +10986,14 @@ function Viewport.SetInteractionToolTipEnabled(is_enabled) end
 ---Sets the mouse position
 ---@param new_position Vector2D @The new mouse position
 function Viewport.SetMousePosition(new_position) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/viewport#static-function-setrenderarea">docs</a>
+---
+---Sets the area of the window where the world is drawn, for example to leave space for the panels of an editor<br/><br/>Both values go from <code>0</code> to <code>1</code> of the window, so the area follows its size. The rest of the window is black, and WebUIs, Widgets and Canvases still use the whole window<br/><br/>The center of the camera is the center of the area, not of the window. To know where the player is aiming, use <code>Player:GetCameraLocation()</code> and <code>Player:GetCameraRotation()</code><br/><br/>Use <code>Vector2D(0, 0)</code> and <code>Vector2D(1, 1)</code> to fill the window again. It is also reset when leaving the server, but not when the Package is unloaded
+---@param position Vector2D @Top left corner of the area, from <code>0</code> to <code>1</code>
+---@param size Vector2D @Size of the area, from <code>0</code> to <code>1</code>. Must be greater than <code>0</code> and fit in the window
+function Viewport.SetRenderArea(position, size) end
 
 
 
@@ -11510,7 +11613,7 @@ function Weapon:StopAnimation(animation_asset) end
 ---@overload fun(event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(event_name: "Destroy", callback: fun(self: Weapon)): fun(self: Weapon) @Triggered when an Entity is destroyed
 ---@overload fun(event_name: "DimensionChange", callback: fun(self: Weapon, old_dimension: integer, new_dimension: integer)): fun(self: Weapon, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
----@overload fun(event_name: "Drop", callback: fun(self: Weapon, character: Character, was_triggered_by_player: boolean)): fun(self: Weapon, character: Character, was_triggered_by_player: boolean) @When a Character drops this Pickable
+---@overload fun(event_name: "Drop", callback: fun(self: Weapon, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)): fun(self: Weapon, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean) @When a Character drops this Pickable
 ---@overload fun(event_name: "EnterWater", callback: fun(self: Weapon)): fun(self: Weapon) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(event_name: "Fire", callback: fun(self: Weapon, shooter: Character)): fun(self: Weapon, shooter: Character) @Triggered when Weapon fires (this will be triggered for each shot)
 ---@overload fun(event_name: "Hit", callback: fun(self: Weapon, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)): fun(self: Weapon, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor) @When this Pickable hits something
@@ -11536,7 +11639,7 @@ function Weapon.Subscribe(event_name, callback) end
 ---@overload fun(self: Weapon, event_name: "ClassRegister", callback: fun(class: table)): fun(class: table) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(self: Weapon, event_name: "Destroy", callback: fun(self: Weapon)): fun(self: Weapon) @Triggered when an Entity is destroyed
 ---@overload fun(self: Weapon, event_name: "DimensionChange", callback: fun(self: Weapon, old_dimension: integer, new_dimension: integer)): fun(self: Weapon, old_dimension: integer, new_dimension: integer) @Triggered when an Actor changes its dimension
----@overload fun(self: Weapon, event_name: "Drop", callback: fun(self: Weapon, character: Character, was_triggered_by_player: boolean)): fun(self: Weapon, character: Character, was_triggered_by_player: boolean) @When a Character drops this Pickable
+---@overload fun(self: Weapon, event_name: "Drop", callback: fun(self: Weapon, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)): fun(self: Weapon, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean) @When a Character drops this Pickable
 ---@overload fun(self: Weapon, event_name: "EnterWater", callback: fun(self: Weapon)): fun(self: Weapon) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(self: Weapon, event_name: "Fire", callback: fun(self: Weapon, shooter: Character)): fun(self: Weapon, shooter: Character) @Triggered when Weapon fires (this will be triggered for each shot)
 ---@overload fun(self: Weapon, event_name: "Hit", callback: fun(self: Weapon, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)): fun(self: Weapon, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor) @When this Pickable hits something
@@ -11560,7 +11663,7 @@ function Weapon:Subscribe(event_name, callback) end
 ---@overload fun(self: Weapon, event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(self: Weapon, event_name: "Destroy", callback: fun(self: Weapon)) @Triggered when an Entity is destroyed
 ---@overload fun(self: Weapon, event_name: "DimensionChange", callback: fun(self: Weapon, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
----@overload fun(self: Weapon, event_name: "Drop", callback: fun(self: Weapon, character: Character, was_triggered_by_player: boolean)) @When a Character drops this Pickable
+---@overload fun(self: Weapon, event_name: "Drop", callback: fun(self: Weapon, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)) @When a Character drops this Pickable
 ---@overload fun(self: Weapon, event_name: "EnterWater", callback: fun(self: Weapon)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(self: Weapon, event_name: "Fire", callback: fun(self: Weapon, shooter: Character)) @Triggered when Weapon fires (this will be triggered for each shot)
 ---@overload fun(self: Weapon, event_name: "Hit", callback: fun(self: Weapon, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)) @When this Pickable hits something
@@ -11585,7 +11688,7 @@ function Weapon:Unsubscribe(event_name, callback) end
 ---@overload fun(event_name: "ClassRegister", callback: fun(class: table)) @Triggered when a new Class is registered with the <a href='/docs/core-concepts/scripting/inheriting-classes'>Inheriting System</a>
 ---@overload fun(event_name: "Destroy", callback: fun(self: Weapon)) @Triggered when an Entity is destroyed
 ---@overload fun(event_name: "DimensionChange", callback: fun(self: Weapon, old_dimension: integer, new_dimension: integer)) @Triggered when an Actor changes its dimension
----@overload fun(event_name: "Drop", callback: fun(self: Weapon, character: Character, was_triggered_by_player: boolean)) @When a Character drops this Pickable
+---@overload fun(event_name: "Drop", callback: fun(self: Weapon, character: Character, was_triggered_by_player: boolean, is_picking_up: boolean)) @When a Character drops this Pickable
 ---@overload fun(event_name: "EnterWater", callback: fun(self: Weapon)) @Triggered when an Actor enters a water body<br/><br/>Only Actors that simulate physics trigger this event, such as <code>Prop</code>, <code>Vehicle</code>, <code>Pickables</code> and <code>Character</code> only
 ---@overload fun(event_name: "Fire", callback: fun(self: Weapon, shooter: Character)) @Triggered when Weapon fires (this will be triggered for each shot)
 ---@overload fun(event_name: "Hit", callback: fun(self: Weapon, impact_force: number, normal_impulse: Vector, impact_location: Vector, velocity: Vector, other_actor?: Actor)) @When this Pickable hits something
