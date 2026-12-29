@@ -386,7 +386,7 @@ function Actor:SetLifeSpan(seconds) end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/authority-only.png" height="21"> <b>[Authority Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/classes/base-classes/actor#function-setlocation">docs</a>
 ---
----Sets this Actor's location in the game world
+---Sets this Actor's location in the game world<br/><br/>On maps with World Partition, moving a Player's Character (or the Vehicle it is in) more than 100 meters freezes the game of that Player until the destination is loaded. Use <code>Level.AddStreamingSource</code> to load it before and avoid the freeze
 ---@param location Vector @The new location in the game world
 function Actor:SetLocation(location) end
 
@@ -4839,6 +4839,15 @@ function JSON.stringify(value) end
 Level = {}
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/level#static-function-addstreamingsource">docs</a>
+---
+---Loads the area around a location for some seconds, on maps with World Partition<br/><br/>The area loads in the background, besides the one around the Player, and is unloaded when the time is over if the Player is not there. Use it before teleporting a Player far away, or ahead of a fast vehicle<br/><br/>It does nothing on maps without World Partition. Loading big or many areas at the same time uses more memory and may cause stutters
+---@param location Vector @The center of the area to load
+---@param duration number @Time in seconds to keep the area loaded, must be greater than 0
+---@param radius? number @Radius of the area to load. Pass 0 to use the loading range configured in the map (Default: 0)
+function Level.AddStreamingSource(location, duration, radius) end
+
+---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/level#static-function-calllevelblueprintevent">docs</a>
 ---
 ---Calls a Level Blueprint custom event (which can be added when creating levels through Unreal Engine)
@@ -4857,7 +4866,7 @@ function Level.GetStreamLevels() end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/level#static-function-loadstreamlevel">docs</a>
 ---
----Loads a Level in runtime
+---Loads a Level in runtime<br/><br/>Only for the Stream Levels (sub-levels) added to the map in Unreal. World Partition cells are ignored with a warning, as the engine loads them by itself: use <code>Level.AddStreamingSource</code> to load an area of those maps
 ---@param level_name string @Name of the Stream Level
 ---@param should_block_on_load? boolean @If this should be a blocking operation - the game will freeze (Default: false)
 ---@param make_visible_after_load? boolean @If this should be visible automatically after loaded (Default: true)
@@ -4866,7 +4875,7 @@ function Level.LoadStreamLevel(level_name, should_block_on_load, make_visible_af
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/level#static-function-setstreamlevelvisibility">docs</a>
 ---
----Sets a Stream Level visibility
+---Sets a Stream Level visibility<br/><br/>Only for the Stream Levels (sub-levels) added to the map in Unreal. World Partition cells are ignored with a warning, as the engine shows and hides them by itself
 ---@param level_name string @Name of the Stream Level
 ---@param visibility boolean @If this level should be visible
 function Level.SetStreamLevelVisibility(level_name, visibility) end
@@ -4874,7 +4883,7 @@ function Level.SetStreamLevelVisibility(level_name, visibility) end
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
 ---<a href="https://docs.nanos-world.com/docs/scripting-reference/static-classes/level#static-function-unloadstreamlevel">docs</a>
 ---
----Unloads a Level in runtime
+---Unloads a Level in runtime<br/><br/>Only for the Stream Levels (sub-levels) added to the map in Unreal. World Partition cells are ignored with a warning, as the engine unloads them by itself
 ---@param level_name string @Name of the Stream Level
 ---@param should_block_on_unload? boolean @If this should be a blocking operation - the game will freeze (Default: false)
 function Level.UnloadStreamLevel(level_name, should_block_on_unload) end
