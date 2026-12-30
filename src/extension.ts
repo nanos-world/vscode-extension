@@ -1,62 +1,50 @@
+import * as path from "path";
 import * as vscode from "vscode";
-import * as fs from "fs";
-import axios from "axios";
+import { libraryPaths, prepareLibrary, updateLibrary } from "./annotations";
 
-// Cleaned up version of https://github.com/sumneko/lua-language-server/wiki/EmmyLua-Libraries
-export function setExternalLibrary(extension: vscode.Extension<any>, folder: string, enable: boolean) {
-	const extensionPath = extension.extensionPath;
+const UPDATE_COMMAND = "nanos-world.updateAnnotations";
 
+async function registerLibrary(context: vscode.ExtensionContext, directory: string) {
 	const config = vscode.workspace.getConfiguration("Lua");
-	const library: string[] | undefined = config.get("workspace.library");
+	const key = "workspace.library";
 
-	if (library && extensionPath) {
-		// remove any older versions of our path e.g. "publisher.name-0.0.1"
-		for (let i = library.length - 1; i >= 0; i--) {
-			const el = library[i];
-			const isSelfExtension = el.indexOf(extension.id) > -1;
-			const isCurrentVersion = el.indexOf(extensionPath) > -1;
-			if (isSelfExtension && !isCurrentVersion) {
-				library.splice(i, 1);
-			}
-		}
-
-		const index = library.indexOf(folder);
-		if (enable) {
-			if (index === -1) {
-				library.push(folder);
-			}
-		} else {
-			if (index > -1) {
-				library.splice(index, 1);
-			}
-		}
-
-		config.update("workspace.library", library, true);
+	// Never copy a project's library paths into the user's settings
+	const current = config.inspect<string[]>(key)?.globalValue ?? [];
+	const updated = libraryPaths(current, directory, context.extension.id);
+	if (updated.length !== current.length || updated.some((entry, i) => current[i] !== entry)) {
+		await config.update(key, updated, vscode.ConfigurationTarget.Global);
 	}
 }
 
-let WORKING_DIRECTORY = "ERROR";
+export async function activate(context: vscode.ExtensionContext) {
+	const directory = path.join(context.globalStorageUri.fsPath, "library");
+	const file = path.join(directory, "annotations.lua");
+	const output = vscode.window.createOutputChannel("nanos world Lua");
+	context.subscriptions.push(output);
 
-export function activate(context: vscode.ExtensionContext) {
-	WORKING_DIRECTORY = context.extensionPath + "/EmmyLua/";
-	fs.rmSync(WORKING_DIRECTORY, { recursive: true, force: true });
-	fs.mkdirSync(WORKING_DIRECTORY);
+	const hasLocalCopy = await prepareLibrary(file);
+	output.appendLine("Library: " + directory);
+	try {
+		await registerLibrary(context, directory);
+	} catch (error) {
+		// VS Code refuses to write a user settings file that has syntax errors or unsaved changes
+		void vscode.window.showErrorMessage("Failed to add the nanos world annotations to your settings, fix them and reload the window: " + error);
+	}
 
-	// Get annotations
-	axios.get("https://raw.githubusercontent.com/nanos-world/vscode-extension/docgen-output/annotations.lua").then(function (response) {
-		// Write annotations
-		fs.writeFileSync(`${WORKING_DIRECTORY}annotations.lua`, response.data);
+	context.subscriptions.push(vscode.commands.registerCommand(UPDATE_COMMAND, async () => {
+		try {
+			await updateLibrary(file);
+			void vscode.window.showInformationMessage("nanos world annotations are up to date.");
+		} catch (error) {
+			void vscode.window.showErrorMessage("Failed to update nanos world annotations: " + error);
+		}
+	}));
 
-		// Update Lua.workspace.library
-		setExternalLibrary(context.extension, WORKING_DIRECTORY, true);
-
-		console.log("nanos world sumneko bindings loaded!");
-	}).catch((exception) => console.log(`Failed to get documentation from the repository: ${exception}`));
-}
-
-// This doesnt actually do anything as it's impossible to edit the config from the deactivate (and uninstall) events
-export function deactivate(context: vscode.ExtensionContext) {
-	fs.rmSync(WORKING_DIRECTORY, { recursive: true, force: true });
-	setExternalLibrary(context.extension, WORKING_DIRECTORY, false);
-	console.log("nanos world sumneko bindings unloaded");
+	// Runs in the background, the local copy from the last download works in the meantime
+	updateLibrary(file).catch(error => {
+		output.appendLine("Failed to update annotations: " + error);
+		if (!hasLocalCopy) {
+			void vscode.window.showErrorMessage("Failed to download the nanos world annotations, run \"nanos world: Update Annotations\" to try again: " + error);
+		}
+	});
 }
