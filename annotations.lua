@@ -553,7 +553,7 @@ Assets = {}
 ---
 ---Gets a list containing all Animation Assets Keys from an AssetPack
 ---@param asset_pack_path string @The Asset Pack path to get the assets
----@return { key: string, ...: any }[] @array of tables containing all assets and its metadata
+---@return { key: string, [string]: any }[] @array of tables containing all assets and its metadata
 function Assets.GetAnimations(asset_pack_path) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -577,7 +577,7 @@ function Assets.GetAssetPath(asset, asset_type) end
 ---
 ---Gets a list containing all Blueprints Assets Keys from an AssetPack
 ---@param asset_pack_path string @The Asset Pack path to get the assets
----@return { key: string, ...: any }[] @array of tables containing all assets and its metadata
+---@return { key: string, [string]: any }[] @array of tables containing all assets and its metadata
 function Assets.GetBlueprints(asset_pack_path) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -585,7 +585,7 @@ function Assets.GetBlueprints(asset_pack_path) end
 ---
 ---Gets a list containing all Map Asset Keys from an AssetPack
 ---@param asset_pack_path string @The Asset Pack path to get the assets
----@return { key: string, ...: any }[] @array of tables containing all assets and its metadata
+---@return { key: string, [string]: any }[] @array of tables containing all assets and its metadata
 function Assets.GetMaps(asset_pack_path) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -593,7 +593,7 @@ function Assets.GetMaps(asset_pack_path) end
 ---
 ---Gets a list containing all Materials Asset Keys from an AssetPack
 ---@param asset_pack_path string @The Asset Pack path to get the assets
----@return { key: string, ...: any }[] @array of tables containing all assets and its metadata
+---@return { key: string, [string]: any }[] @array of tables containing all assets and its metadata
 function Assets.GetMaterials(asset_pack_path) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -601,7 +601,7 @@ function Assets.GetMaterials(asset_pack_path) end
 ---
 ---Gets a list containing all Other Assets Keys from an AssetPack
 ---@param asset_pack_path string @The Asset Pack path to get the assets
----@return { key: string, ...: any }[] @array of tables containing all assets and its metadata
+---@return { key: string, [string]: any }[] @array of tables containing all assets and its metadata
 function Assets.GetOthers(asset_pack_path) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -609,7 +609,7 @@ function Assets.GetOthers(asset_pack_path) end
 ---
 ---Gets a list containing all Particle Assets Keys from an AssetPack
 ---@param asset_pack_path string @The Asset Pack path to get the assets
----@return { key: string, ...: any }[] @array of tables containing all assets and its metadata
+---@return { key: string, [string]: any }[] @array of tables containing all assets and its metadata
 function Assets.GetParticles(asset_pack_path) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -617,7 +617,7 @@ function Assets.GetParticles(asset_pack_path) end
 ---
 ---Gets a list containing all Skeletal Mesh Asset Keys from an AssetPack
 ---@param asset_pack_path string @The Asset Pack path to get the assets
----@return { key: string, ...: any }[] @array of tables containing all assets and its metadata
+---@return { key: string, [string]: any }[] @array of tables containing all assets and its metadata
 function Assets.GetSkeletalMeshes(asset_pack_path) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -625,7 +625,7 @@ function Assets.GetSkeletalMeshes(asset_pack_path) end
 ---
 ---Gets a list containing all Sound Assets Keys from an AssetPack
 ---@param asset_pack_path string @The Asset Pack path to get the assets
----@return { key: string, ...: any }[] @array of tables containing all assets and its metadata
+---@return { key: string, [string]: any }[] @array of tables containing all assets and its metadata
 function Assets.GetSounds(asset_pack_path) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -633,7 +633,7 @@ function Assets.GetSounds(asset_pack_path) end
 ---
 ---Gets a list containing all Static Mesh Assets Keys from an AssetPack
 ---@param asset_pack_path string @The Asset Pack path to get the assets
----@return { key: string, ...: any }[] @array of tables containing all assets and its metadata
+---@return { key: string, [string]: any }[] @array of tables containing all assets and its metadata
 function Assets.GetStaticMeshes(asset_pack_path) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
@@ -850,7 +850,7 @@ function Blueprint:BindBlueprintEventDispatcher(dispatcher_name, callback) end
 ---Calls a Blueprint Event or Function<br/><br/>Returns all Function return values on <strong>Client Side</strong>
 ---@param event_name string @Event or Function name
 ---@param ... any @Sequence of arguments to pass to the event
----@return any... @the function return values
+---@return any ... @the function return values
 function Blueprint:CallBlueprintEvent(event_name, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
@@ -2377,7 +2377,7 @@ function CharacterSimple:BindAnimationBlueprintEventDispatcher(dispatcher_name, 
 ---Calls an Animation Blueprint Event or Function<br/><br/>Returns all Function return values on <strong>Client Side</strong>
 ---@param event_name string @Event or Function name
 ---@param ... any @Sequence of arguments to pass to the event
----@return any... @the function return values
+---@return any ... @the function return values
 function CharacterSimple:CallAnimationBlueprintEvent(event_name, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
@@ -3932,6 +3932,7 @@ function Entity:BroadcastRemoteEvent(event_name, reliability, ...) end
 function Entity:BroadcastRemoteInRadiusEvent(event_name, radius, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---Also available on <img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b> as <code>Entity:CallRemoteEvent(event_name, reliability, ...)</code><br/>
 ---<a href="https://docs.nanos-world.com/docs/next/scripting-reference/classes/base-classes/entity#function-callremoteevent">docs</a>
 ---
 ---Calls a custom remote event directly on this entity to a specific Player
@@ -3942,6 +3943,7 @@ function Entity:BroadcastRemoteInRadiusEvent(event_name, radius, reliability, ..
 function Entity:CallRemoteEvent(event_name, player, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---Also available on <img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b> as <code>Entity:CallRemoteEvent(event_name, player, reliability, ...)</code><br/>
 ---<a href="https://docs.nanos-world.com/docs/next/scripting-reference/classes/base-classes/entity#function-callremoteevent-client">docs</a>
 ---
 ---Calls a custom remote event directly on this entity
@@ -4172,6 +4174,7 @@ function Events.BroadcastRemoteInRadiusDimension(event_name, location, radius, d
 function Events.Call(event_name, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
+---Also available on <img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b> as <code>Events.CallRemote(event_name, player, reliability, ...)</code><br/>
 ---<a href="https://docs.nanos-world.com/docs/next/scripting-reference/static-classes/events#static-function-callremote">docs</a>
 ---
 ---Triggers a remote custom Event from the Client to the Server (Client ➔ Server)<br/><br/>The receiving Server will implicitly receive the sender 'Player' as the very first argument before your custom args<br/>Must be caught using <code>Events.SubscribeRemote()</code>
@@ -4181,6 +4184,7 @@ function Events.Call(event_name, ...) end
 function Events.CallRemote(event_name, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
+---Also available on <img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b> as <code>Events.CallRemote(event_name, reliability, ...)</code><br/>
 ---<a href="https://docs.nanos-world.com/docs/next/scripting-reference/static-classes/events#static-function-callremote-server">docs</a>
 ---
 ---Triggers a remote custom Event from the Server to the Client (Server ➔ Client)<br/><br/>Must be caught using <code>Events.SubscribeRemote()</code>
@@ -5295,7 +5299,7 @@ function Level.AddStreamingSource(location, duration, radius) end
 ---Calls a Level Blueprint custom event (which can be added when creating levels through Unreal Engine)
 ---@param event_name string @Event or Function name
 ---@param ... any @Sequence of arguments to pass to the event
----@return any... @the function return values
+---@return any ... @the function return values
 function Level.CallLevelBlueprintEvent(event_name, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
@@ -10947,7 +10951,7 @@ function Vehicle:BindAnimationBlueprintEventDispatcher(dispatcher_name, callback
 ---Calls an Animation Blueprint Event or Function<br/><br/>Returns all Function return values on <strong>Client Side</strong><br><br><b>Note:</b> only <a href='/docs/scripting-reference/classes/vehiclewheeled'>VehicleWheeled</a> has an Animation Blueprint, on any other Vehicle type this does nothing
 ---@param event_name string @Event or Function name
 ---@param ... any @Sequence of arguments to pass to the event
----@return any... @the function return values
+---@return any ... @the function return values
 function Vehicle:CallAnimationBlueprintEvent(event_name, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -12959,7 +12963,7 @@ function Widget:BringToFront() end
 ---Calls a Blueprint Event or Function<br/><br/>Returns all Function return values on <strong>Client Side</strong>
 ---@param event_name string @Event or Function name
 ---@param ... any @Sequence of arguments to pass to the event
----@return any... @the function return values
+---@return any ... @the function return values
 function Widget:CallBlueprintEvent(event_name, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
