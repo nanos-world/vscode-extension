@@ -849,7 +849,7 @@ function Blueprint:BindBlueprintEventDispatcher(dispatcher_name, callback) end
 ---
 ---Calls a Blueprint Event or Function<br/><br/>Returns all Function return values on <strong>Client Side</strong>
 ---@param event_name string @Event or Function name
----@param ...? any @Sequence of arguments to pass to the event (Default: nil)
+---@param ... any @Sequence of arguments to pass to the event
 ---@return any... @the function return values
 function Blueprint:CallBlueprintEvent(event_name, ...) end
 
@@ -2376,7 +2376,7 @@ function CharacterSimple:BindAnimationBlueprintEventDispatcher(dispatcher_name, 
 ---
 ---Calls an Animation Blueprint Event or Function<br/><br/>Returns all Function return values on <strong>Client Side</strong>
 ---@param event_name string @Event or Function name
----@param ...? any @Sequence of arguments to pass to the event (Default: nil)
+---@param ... any @Sequence of arguments to pass to the event
 ---@return any... @the function return values
 function CharacterSimple:CallAnimationBlueprintEvent(event_name, ...) end
 
@@ -3104,7 +3104,7 @@ Console = {}
 ---
 ---Logs a debug message in the console, with formatted arguments. Outputted only when the current log level is Debug or Verbose
 ---@param message string @Message to print
----@param ...? any @Other arguments to format with the message using string.format (Default: nil)
+---@param ... any @Other arguments to format with the message using string.format
 function Console.Debug(message, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -3112,7 +3112,7 @@ function Console.Debug(message, ...) end
 ---
 ---Logs a red error in the console with stack information<br/><br/>The message is formatted with the given arguments
 ---@param message string @Message to print
----@param ...? any @Other arguments to format with the message using string.format (Default: nil)
+---@param ... any @Other arguments to format with the message using string.format
 function Console.Error(message, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -3120,7 +3120,7 @@ function Console.Error(message, ...) end
 ---
 ---Logs and formats a message in the console<br/><br/>The message is formatted with the given arguments
 ---@param message string @Message to print
----@param ...? any @Other arguments to format with the message using string.format (Default: nil)
+---@param ... any @Other arguments to format with the message using string.format
 function Console.Log(message, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -3145,7 +3145,7 @@ function Console.RunCommand(command) end
 ---
 ---Logs an orange warning in the console with stack information<br/><br/>The message is formatted with the given arguments
 ---@param message string @Message to print
----@param ...? any @Other arguments to format with the message using string.format (Default: nil)
+---@param ... any @Other arguments to format with the message using string.format
 function Console.Warn(message, ...) end
 
 
@@ -3424,7 +3424,7 @@ function Database:Close() end
 ---
 ---Executes a query synchronously, blocking until it finishes. Prefer <code>ExecuteAsync</code> to avoid freezing the server
 ---@param query string @Query to execute
----@param ...? any @Sequence of parameters to escape into the Query (Default: nil)
+---@param ... any @Sequence of parameters to escape into the Query
 ---@return integer @affected rows
 ---@return string @error (if any)
 function Database:Execute(query, ...) end
@@ -3435,7 +3435,7 @@ function Database:Execute(query, ...) end
 ---Execute a query asynchronously
 ---@param query string @Query to execute
 ---@param callback? function @Callback (Default: nil)
----@param ...? any @Sequence of parameters to escape into the Query (Default: nil)
+---@param ... any @Sequence of parameters to escape into the Query
 function Database:ExecuteAsync(query, callback, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -3443,7 +3443,7 @@ function Database:ExecuteAsync(query, callback, ...) end
 ---
 ---Runs a SELECT query synchronously, blocking until it finishes. Prefer <code>SelectAsync</code> to avoid freezing the server
 ---@param query string @Query to execute
----@param ...? any @Sequence of parameters to escape into the Query (Default: nil)
+---@param ... any @Sequence of parameters to escape into the Query
 ---@return table[] @rows fetched
 ---@return string @error (if any)
 function Database:Select(query, ...) end
@@ -3454,7 +3454,7 @@ function Database:Select(query, ...) end
 ---Execute a select query asynchronously
 ---@param query string @Query to execute
 ---@param callback? function @Callback (Default: nil)
----@param ...? any @Sequence of parameters to escape into the Query (Default: nil)
+---@param ... any @Sequence of parameters to escape into the Query
 function Database:SelectAsync(query, callback, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -3918,7 +3918,7 @@ function Entity.UnsubscribeRemote(event_name, callback) end
 ---Calls a custom remote event directly on this entity to all Players
 ---@param event_name string @The Event Name to trigger the event
 ---@param reliability? Reliability @The network reliability rule (Default: Reliability.Reliable)
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 function Entity:BroadcastRemoteEvent(event_name, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -3928,7 +3928,7 @@ function Entity:BroadcastRemoteEvent(event_name, reliability, ...) end
 ---@param event_name string @The Event Name to trigger the event
 ---@param radius number @The radius to send this event
 ---@param reliability? Reliability @The network reliability rule (Default: Reliability.Reliable)
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 function Entity:BroadcastRemoteInRadiusEvent(event_name, radius, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -3938,7 +3938,7 @@ function Entity:BroadcastRemoteInRadiusEvent(event_name, radius, reliability, ..
 ---@param event_name string @The Event Name to trigger the event
 ---@param player Player @The remote player to send this event
 ---@param reliability? Reliability @The network reliability rule (Default: Reliability.Reliable)
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 function Entity:CallRemoteEvent(event_name, player, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/client-only.png" height="21"> <b>[Client Side]</b>
@@ -3947,7 +3947,7 @@ function Entity:CallRemoteEvent(event_name, player, reliability, ...) end
 ---Calls a custom remote event directly on this entity
 ---@param event_name string @The Event Name to trigger the event
 ---@param reliability? Reliability @The network reliability rule (Default: Reliability.Reliable)
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 function Entity:CallRemoteEvent(event_name, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -3957,7 +3957,7 @@ function Entity:CallRemoteEvent(event_name, reliability, ...) end
 ---@param event_name string @The Event Name to trigger the event
 ---@param players Player[] @The remote players to send this event
 ---@param reliability? Reliability @The network reliability rule (Default: Reliability.Reliable)
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 function Entity:CallRemotePlayersEvent(event_name, players, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/authority-only.png" height="21"> <b>[Authority Side]</b>
@@ -4126,7 +4126,7 @@ Events = {}
 ---Broadcasts a remote custom Event from the Server to ALL currently connected Players (Server ➔ Clients)<br/><br/>Must be caught using <code>Events.SubscribeRemote()</code> on the Clients
 ---@param event_name string @The Event Name to trigger the event
 ---@param reliability? Reliability @The network reliability rule (Default: Reliability.Reliable)
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 function Events.BroadcastRemote(event_name, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -4136,7 +4136,7 @@ function Events.BroadcastRemote(event_name, reliability, ...) end
 ---@param event_name string @The Event Name to trigger the event
 ---@param dimension integer @The Dimension to send this event
 ---@param reliability? Reliability @The network reliability rule (Default: Reliability.Reliable)
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 function Events.BroadcastRemoteDimension(event_name, dimension, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -4147,7 +4147,7 @@ function Events.BroadcastRemoteDimension(event_name, dimension, reliability, ...
 ---@param location Vector @The location used to calculate the event radius
 ---@param radius number @The radius to send this event
 ---@param reliability? Reliability @The network reliability rule (Default: Reliability.Reliable)
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 function Events.BroadcastRemoteInRadius(event_name, location, radius, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -4159,7 +4159,7 @@ function Events.BroadcastRemoteInRadius(event_name, location, radius, reliabilit
 ---@param radius number @The radius to send this event
 ---@param dimension integer @The Dimension to send this event
 ---@param reliability? Reliability @The network reliability rule (Default: Reliability.Reliable)
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 function Events.BroadcastRemoteInRadiusDimension(event_name, location, radius, dimension, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -4167,7 +4167,7 @@ function Events.BroadcastRemoteInRadiusDimension(event_name, location, radius, d
 ---
 ---Triggers a local custom Event across all Packages on the same side (Client ➔ Client OR Server ➔ Server)<br/><br/>Must be caught using <code>Events.Subscribe()</code>
 ---@param event_name string @The Event Name to trigger the event
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 ---@return boolean @Returns false if any of the event listeners returned false, otherwise returns true
 function Events.Call(event_name, ...) end
 
@@ -4177,7 +4177,7 @@ function Events.Call(event_name, ...) end
 ---Triggers a remote custom Event from the Client to the Server (Client ➔ Server)<br/><br/>The receiving Server will implicitly receive the sender 'Player' as the very first argument before your custom args<br/>Must be caught using <code>Events.SubscribeRemote()</code>
 ---@param event_name string @The Event Name to trigger the event
 ---@param reliability? Reliability @The network reliability rule (Default: Reliability.Reliable)
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 function Events.CallRemote(event_name, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -4187,7 +4187,7 @@ function Events.CallRemote(event_name, reliability, ...) end
 ---@param event_name string @The Event Name to trigger the event
 ---@param player Player @The remote player to send this event
 ---@param reliability? Reliability @The network reliability rule (Default: Reliability.Reliable)
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 function Events.CallRemote(event_name, player, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/server-only.png" height="21"> <b>[Server Side]</b>
@@ -4197,7 +4197,7 @@ function Events.CallRemote(event_name, player, reliability, ...) end
 ---@param event_name string @The Event Name to trigger the event
 ---@param players Player[] @The remote players to send this event
 ---@param reliability? Reliability @The network reliability rule (Default: Reliability.Reliable)
----@param ...? any @Arguments to pass to the event (Default: nil)
+---@param ... any @Arguments to pass to the event
 function Events.CallRemotePlayers(event_name, players, reliability, ...) end
 
 ---<img src="https://raw.github.com/nanos-world/vscode-extension/master/assets/both.png" height="21"> <b>[Client/Server Side]</b>
@@ -5294,7 +5294,7 @@ function Level.AddStreamingSource(location, duration, radius) end
 ---
 ---Calls a Level Blueprint custom event (which can be added when creating levels through Unreal Engine)
 ---@param event_name string @Event or Function name
----@param ...? any @Sequence of arguments to pass to the event (Default: nil)
+---@param ... any @Sequence of arguments to pass to the event
 ---@return any... @the function return values
 function Level.CallLevelBlueprintEvent(event_name, ...) end
 
@@ -10320,7 +10320,7 @@ function Timer.Resume(timer_id) end
 ---Same as SetTimeout(), but repeats the execution of the function continuously
 ---@param callback function @The callback that will be executed.<br/>Return false to stop it from being called
 ---@param milliseconds? integer @The time in milliseconds the timer should delay in between executions of the specified function (Default: 0)
----@param ...? any @Additional parameters to pass to the function (Default: nil)
+---@param ... any @Additional parameters to pass to the function
 ---@return integer @the interval_id
 function Timer.SetInterval(callback, milliseconds, ...) end
 
@@ -10338,7 +10338,7 @@ function Timer.SetRemainingTime(timer_id, time) end
 ---Executes a function, after waiting a specified number of milliseconds
 ---@param callback function @The callback that will be executed
 ---@param milliseconds? integer @The time in milliseconds to wait before executing the function (Default: 0)
----@param ...? any @Additional parameters to pass to the function (Default: nil)
+---@param ... any @Additional parameters to pass to the function
 ---@return integer @the timeout_id
 function Timer.SetTimeout(callback, milliseconds, ...) end
 
@@ -10946,7 +10946,7 @@ function Vehicle:BindAnimationBlueprintEventDispatcher(dispatcher_name, callback
 ---
 ---Calls an Animation Blueprint Event or Function<br/><br/>Returns all Function return values on <strong>Client Side</strong><br><br><b>Note:</b> only <a href='/docs/scripting-reference/classes/vehiclewheeled'>VehicleWheeled</a> has an Animation Blueprint, on any other Vehicle type this does nothing
 ---@param event_name string @Event or Function name
----@param ...? any @Sequence of arguments to pass to the event (Default: nil)
+---@param ... any @Sequence of arguments to pass to the event
 ---@return any... @the function return values
 function Vehicle:CallAnimationBlueprintEvent(event_name, ...) end
 
@@ -12958,7 +12958,7 @@ function Widget:BringToFront() end
 ---
 ---Calls a Blueprint Event or Function<br/><br/>Returns all Function return values on <strong>Client Side</strong>
 ---@param event_name string @Event or Function name
----@param ...? any @Sequence of arguments to pass to the event (Default: nil)
+---@param ... any @Sequence of arguments to pass to the event
 ---@return any... @the function return values
 function Widget:CallBlueprintEvent(event_name, ...) end
 
