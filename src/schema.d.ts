@@ -42,6 +42,7 @@ export interface DocReturn extends DocDescriptive, DocTyped {}
 export interface DocFunction extends DocDescriptive, DocAuthority {
 	name: string;
 	anchor?: string;
+	is_native?: boolean;
 	parameters?: DocParameter[];
 	return?: DocReturn[];
 }
@@ -77,6 +78,7 @@ export interface DocClass extends DocDescriptive, DocAuthority {
 	operators?: DocOperator[];
 	staticClass: boolean;
 	struct?: boolean;
+	standardLibrary?: boolean;
 	jsonFileName?: string;
 }
 

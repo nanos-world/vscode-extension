@@ -1,55 +1,75 @@
 name: Build Documentation
 on:
   push:
-    branches:
-      - docgen
+    branches: [docgen]
   workflow_dispatch:
   schedule:
     - cron: "0 0 * * *"
 
+concurrency:
+  group: docgen-output
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
 jobs:
-  run-action:
-    name: Run action
+  annotations:
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Use Node.js 24
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v7
         with:
-          node-version: 24
-          cache: "npm"
-          cache-dependency-path: package-lock.json
+          persist-credentials: false
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run compile
-
-      - name: Run docgen
-        id: docgen
-        uses: ./
+      - name: Check out API
+        id: api
+        uses: actions/checkout@v7
         with:
-          repository-owner: "nanos-world"
-          repository-name: "api"
-          repository-branch: "main"
-          github-token: ${{ github.token }}
+          repository: nanos-world/api
+          ref: main
+          path: api
+          persist-credentials: false
 
-      - name: Install Lua
-        uses: leafo/gh-actions-lua@v13
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm start -- api
+
+      - uses: leafo/gh-actions-lua@v13
         with:
           luaVersion: "5.4.9"
 
-      - name: Verify Lua annotations syntax
-        run: luac -p ./docs/annotations.lua
+      - name: Verify Lua syntax
+        run: luac -p docs/annotations.lua
+
+      - name: Install LuaLS
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo LuaLS/lua-language-server --pattern "*-linux-x64.tar.gz" --output luals.tar.gz
+          mkdir luals
+          tar -xzf luals.tar.gz -C luals
+
+      - name: Test generator and LuaLS
+        run: npm test
+        env:
+          LUALS_BIN: ${{ runner.temp }}/luals/bin/lua-language-server
+          API_DIR: api
 
       - name: Deploy
-        uses: peaceiris/actions-gh-pages@v3
+        if: github.ref == 'refs/heads/docgen'
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ github.token }}
           publish_branch: docgen-output
           publish_dir: ./docs
           enable_jekyll: true
-        if: steps.docgen.outcome == 'success'
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          full_commit_message: "Generate annotations from api@${{ steps.api.outputs.commit }} with docgen@${{ github.sha }}"

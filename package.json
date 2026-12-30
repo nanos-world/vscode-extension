@@ -1,45 +1,22 @@
 {
 	"name": "nanos-world-docgen",
-	"displayName": "nanos world Docgen GitHub Action",
-	"description": "Add nanos world support to sumneko's lua language server",
+	"private": true,
+	"description": "Generate nanos world annotations for LuaLS",
 	"version": "0.2.0",
-	"publisher": "Go Horse Studios",
 	"repository": "https://github.com/nanos-world/vscode-extension",
-	"icon": "https://nanos-world.com/favicon.ico",
-	"main": "./out/extension.js",
-	"type": "commonjs",
-	"contributes": {},
+	"type": "module",
 	"scripts": {
-		"compile": "tsc -p ./",
-		"watch": "tsc -watch -p ./",
-		"pretest": "npm run compile && npm run lint",
-		"lint": "eslint src --ext ts",
-		"pretty": "prettier . --write",
-		"start": "rimraf ./docs && local-action run . src/main.ts ./.env.local"
+		"start": "node src/index.ts",
+		"test": "node --test tests/*.test.mjs",
+		"typecheck": "tsc --noEmit",
+		"lint": "eslint src",
+		"pretty": "prettier . --write"
 	},
 	"devDependencies": {
-		"@github/local-action": "^7.0.1",
-		"@types/glob": "^9.0.0",
-		"@types/mocha": "^10.0.10",
 		"@types/node": "^25.5.0",
-		"@typescript-eslint/eslint-plugin": "^8.58.0",
 		"@typescript-eslint/parser": "^8.58.0",
 		"eslint": "^10.1.0",
-		"glob": "^13.0.6",
-		"mocha": "^11.3.0",
-		"npm-check-updates": "^20.0.0",
 		"prettier": "^3.8.1",
-		"rimraf": "^6.1.3",
-		"ts-node": "^10.9.2",
 		"typescript": "^6.0.2"
-	},
-	"dependencies": {
-		"@actions/core": "^1.10.1",
-		"@actions/github": "^6.0.0",
-		"axios": "1.14.0",
-		"typescript-eslint": "^8.58.0"
-	},
-	"overrides": {
-		"axios": "1.14.0"
 	}
 }

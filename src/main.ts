@@ -1,18 +1,13 @@
-import { getInput } from "@actions/core";
-import { getOctokit } from "@actions/github";
-
-import * as fs from "fs";
-import { Agent, setGlobalDispatcher } from "undici";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import type {
 	Authority,
 	Docs,
 	DocClass,
-	DocEnum,
 	DocFunction,
 	DocParameter,
 	DocReturn,
-	DocEvent,
 	DocEnumValue,
 	DocDescriptive,
 	DocTyped,
@@ -25,6 +20,7 @@ const PATH_CATEGORIES = {
 	STATIC_CLASSES: "StaticClasses",
 	STRUCTS: "Structs",
 	UTILITY_CLASSES: "UtilityClasses",
+	STANDARD_LIBRARIES: "StandardLibraries",
 } as const;
 
 const ENUMS_FILE = "Enums.json";
@@ -44,13 +40,15 @@ function getPathCategory(path: string): PathCategory | null {
 	return null;
 }
 
-const DOCS_BASE_URL = "https://docs.nanos-world.com/docs/scripting-reference/";
+const DOCS_BASE_URL =
+	"https://docs.nanos-world.com/docs/next/scripting-reference/";
 
 const DOCS_FOLDERS: Record<PathCategory, string> = {
 	[PATH_CATEGORIES.CLASSES]: "classes",
 	[PATH_CATEGORIES.STATIC_CLASSES]: "static-classes",
 	[PATH_CATEGORIES.STRUCTS]: "structs",
 	[PATH_CATEGORIES.UTILITY_CLASSES]: "utility-libraries",
+	[PATH_CATEGORIES.STANDARD_LIBRARIES]: "standard-libraries",
 };
 
 const BASE_CLASSES_PATH_PREFIX = `${PATH_CATEGORIES.CLASSES}/Base`;
@@ -151,24 +149,20 @@ const OPERATORS = {
 	__call: "call",
 };
 
-function generateDocstring(obj: DocDescriptive, jsonFileName?: string): string {
-	const docstring = [obj.description, obj.description_details].filter(Boolean).join("<br/><br/>");
+function generateDocstring(obj: DocDescriptive): string {
+	const docstring = [obj.description, obj.description_details]
+		.filter(Boolean)
+		.join("<br/><br/>");
 	return docstring.replaceAll("\r\n", "\n").replaceAll("\n", "<br>");
 }
 
-function generateInlineDocstring(
-	descriptive: DocDescriptive,
-	jsonFileName?: string,
-): string {
-	let docstring = generateDocstring(descriptive, jsonFileName);
+function generateInlineDocstring(descriptive: DocDescriptive): string {
+	let docstring = generateDocstring(descriptive);
 	return docstring.length > 0 ? `@${docstring}` : "";
 }
 
-function generateParamDocstring(
-	param: DocParameter,
-	jsonFileName?: string,
-): string {
-	let docstring = generateInlineDocstring(param, jsonFileName);
+function generateParamDocstring(param: DocParameter): string {
+	let docstring = generateInlineDocstring(param);
 	if (param.default !== undefined) {
 		const defaultValue =
 			param.default.length === 0
@@ -257,12 +251,12 @@ function generateType(typed: DocTyped): ComplexType {
 	return complexType;
 }
 
-function generateReturns(rets?: DocReturn[], jsonFileName?: string): string {
+function generateReturns(rets?: DocReturn[]): string {
 	if (rets === undefined) return "";
 	return rets
 		.map((ret) => {
 			const type = generateType(ret);
-			return `\n---@return ${type.toString() + (type.optional ? "?" : "")} ${generateInlineDocstring(ret, jsonFileName)}`;
+			return `\n---@return ${type.toString() + (type.optional ? "?" : "")} ${generateInlineDocstring(ret)}`;
 		})
 		.join("");
 }
@@ -287,10 +281,7 @@ function generateInlineReturns(
 	);
 }
 
-function generateParams(
-	params?: DocParameter[],
-	jsonFileName?: string,
-): {
+function generateParams(params?: DocParameter[]): {
 	string: string;
 	names: string;
 } {
@@ -300,12 +291,18 @@ function generateParams(
 	params.forEach(function (param) {
 		param.name = param.name ?? "missing_name";
 		if (param.name.endsWith("...")) param.name = "...";
+
+		// The standard libraries mark varargs in the type instead of the name
+		if (param.type.endsWith("...")) {
+			param.name = "...";
+			param.type = param.type.slice(0, -3);
+		}
 		param.name = param.name.replaceAll("/", "_"); // bug-fix until Syed gives us more definite answer...
 
 		const type = generateType(param);
 		ret.string += `\n---@param ${param.name}${
 			type.optional ? "?" : ""
-		} ${type.toString()} ${generateParamDocstring(param, jsonFileName)}`;
+		} ${type.toString()} ${generateParamDocstring(param)}`;
 		ret.names += param.name + ", ";
 	});
 
@@ -338,7 +335,7 @@ function generateFunction(
 ---${generateAuthorityString(fun.authority)}
 ---${generateDocsLink(jsonFileName, className, `${isStatic ? "static-function" : "function"}-${fun.anchor ?? fun.name.toLowerCase()}`)}
 ---
----${generateDocstring(fun, jsonFileName)}${params.string}${generateReturns(fun.return, jsonFileName)}
+---${generateDocstring(fun)}${params.string}${generateReturns(fun.return)}
 function ${accessor}${fun.name}(${params.names}) end`;
 }
 
@@ -351,7 +348,7 @@ function generateConstructor(
 }
 
 const INHERITING_SYSTEM_URL =
-	"https://docs.nanos-world.com/docs/core-concepts/scripting/inheriting-classes";
+	"https://docs.nanos-world.com/docs/next/core-concepts/scripting/inheriting-classes";
 
 interface StaticFunctionSource {
 	fun: DocFunction;
@@ -457,7 +454,7 @@ function generateInheritFunction(
 	cls: DocClass,
 ): string {
 	const { fun, owner } = inherit;
-	const params = generateParams(fun.parameters, owner.jsonFileName);
+	const params = generateParams(fun.parameters);
 	const inheritedType = `${cls.name}.Inherited`;
 
 	return `
@@ -469,7 +466,7 @@ function generateInheritFunction(
 ---${generateAuthorityString(fun.authority)}
 ---${generateDocsLink(owner.jsonFileName ?? owner.name, owner.name, "static-function-inherit")}
 ---
----${generateDocstring(fun, owner.jsonFileName)}${params.string}
+---${generateDocstring(fun)}${params.string}
 ---@return ${inheritedType} @The new Class table, inheriting from ${cls.name}
 function ${cls.name}.Inherit(${params.names}) end`;
 }
@@ -491,9 +488,9 @@ function generateConstructorFunction(
 		.join("");
 
 	const constructor = constructors[0];
-	const params = generateParams(constructor.parameters, jsonFileName);
+	const params = generateParams(constructor.parameters);
 	const docstring =
-		generateDocstring(constructor, jsonFileName) ||
+		generateDocstring(constructor) ||
 		`Calls the original ${cls.name} Constructor. Call this from an inherited Class' <code>Constructor</code> through <code>self.Super:Constructor(...)</code>. See the <a href="${INHERITING_SYSTEM_URL}">Inheriting System</a>`;
 
 	return `
@@ -579,26 +576,28 @@ function generateClassAnnotations(
 	}
 
 	let events = "";
-	if (cls.events !== undefined) {
-		let combinedEvents: Record<string, DocEvent> = {};
-		if (cls.inheritance !== undefined) {
-			cls.inheritance.forEach((clsName) => {
-				classes[clsName].events?.forEach((inheritedEvent) => {
-					combinedEvents[inheritedEvent.name] = inheritedEvent;
-				});
-			});
-		}
-		cls.events.forEach((event) => {
-			combinedEvents[event.name] = event;
-		});
 
+	// An event declared by the class replaces the inherited one with the same name
+	const ownEvents = cls.events ?? [];
+	const inheritedEvents = (cls.inheritance ?? [])
+		.flatMap((name) => classes[name].events ?? [])
+		.filter((event) => !ownEvents.some((own) => own.name === event.name));
+	const allEvents = [...inheritedEvents, ...ownEvents];
+
+	if (allEvents.length > 0) {
 		let subOverloadsSelf = "";
 		let unsubOverloadsSelf = "";
 		let subOverloads = "";
 		let unsubOverloads = "";
-		Object.entries(combinedEvents)
-			.sort(([aName], [bName]) => aName.localeCompare(bName))
-			.forEach(([_, event]) => {
+
+		// LuaLS types each callback parameter from the first overload that has that position, so shorter signatures go first or they would never be used
+		allEvents
+			.sort(
+				(a, b) =>
+					a.name.localeCompare(b.name) ||
+					(a.arguments?.length ?? 0) - (b.arguments?.length ?? 0),
+			)
+			.forEach((event) => {
 				let callbackSig = "";
 				if (event.arguments !== undefined) {
 					callbackSig = event.arguments
@@ -729,9 +728,30 @@ function ${cls.name}.Unsubscribe(event_name, callback) end
 ---${generateAuthorityString(cls.authority)}
 ---${generateDocsLink(jsonFileName, cls.name)}${generateConstructorLinks(jsonFileName, cls)}
 ---
----${generateDocstring(cls, jsonFileName)}
+---${generateDocstring(cls)}
 ---@class ${cls.name}${inheritance}${fields}${operators}${constructors}
 ${cls.name} = {}${staticFields}${constructorFunction}${inheritFunction}${collectionFunctions}${staticFunctions}${functions}${events}`;
+}
+
+// LuaLS already declares the native Lua functions, only the ones added by nanos world are missing
+function generateStandardLibraryAnnotations(
+	jsonFileName: string,
+	library: DocClass,
+): string {
+	return (library.functions ?? [])
+		.filter((fun) => !fun.is_native)
+		.sort((a, b) => a.name.localeCompare(b.name))
+		.map((fun) => {
+			// LuaLS types an implicit self as stringlib and warns on every call, so it is declared as a parameter like in the native functions
+			const self = { name: "self", type: library.name };
+			return generateFunction(
+				jsonFileName,
+				{ ...fun, parameters: [self, ...(fun.parameters ?? [])] },
+				library.name,
+				`${library.name}.`,
+			);
+		})
+		.join("");
 }
 
 function generateEnum(name: string, values: DocEnumValue[]): string {
@@ -744,113 +764,37 @@ function generateEnum(name: string, values: DocEnumValue[]): string {
 
 ---${generateDocsLink(ENUMS_FILE, "enums", name.toLowerCase())}
 ---@enum ${name}
-${name} = {${valuesString.slice(0, -1)}
+${name} = {${valuesString}
 }`;
 }
 
-async function buildDocs() {
-	// Set global dispatcher with 60 second connect timeout
-	setGlobalDispatcher(
-		new Agent({
-			connect: {
-				timeout: 60000,
-			},
-		}),
-	);
+export function loadDocs(directory: string): Docs {
+	const read = (file: string) =>
+		JSON.parse(readFileSync(join(directory, file), "utf8"));
+	const manifest = read("APIFiles.json");
+	const docs: Docs = { classes: {}, enums: read(ENUMS_FILE) };
 
-	const octokit = getOctokit(getInput("github-token"));
-	const REPO_OWNER = getInput("repository-owner");
-	const REPO_NAME = getInput("repository-name");
-	const REPO_BRANCH = getInput("repository-branch");
-	const response = await octokit.request(
-		"GET /repos/{owner}/{repo}/git/trees/{tree_sha}",
-		{
-			owner: REPO_OWNER,
-			repo: REPO_NAME,
-			tree_sha: REPO_BRANCH,
-			recursive: "1",
-		},
-	);
-
-	const docs: Docs = {
-		classes: {},
-		enums: {},
-	};
-
-	const promises = response.data.tree
-		.filter(function (entry) {
-			return entry.type === "blob" && entry.path?.endsWith(".json");
-		})
-		.map((entry) =>
-			(async () => {
-				if (entry.path === undefined || entry.path.startsWith("_")) {
-					return;
-				}
-
-				console.log(`Processing ${entry.path}...`);
-
-				const response = await octokit.request(
-					"GET /repos/{owner}/{repo}/contents/{path}",
-					{
-						accept: "application/vnd.github+json",
-						owner: REPO_OWNER,
-						repo: REPO_NAME,
-						path: entry.path,
-						ref: REPO_BRANCH,
-					},
+	for (const category of Object.values(PATH_CATEGORIES)) {
+		for (const [name, file] of Object.entries<string>(manifest[category])) {
+			const jsonFileName = `${category}/${file}`;
+			const cls: DocClass = read(jsonFileName);
+			if (cls.name !== name || docs.classes[name]) {
+				throw new Error(
+					`Invalid or duplicate class ${name} in ${jsonFileName}`,
 				);
-
-				if (
-					!response ||
-					!response.data ||
-					Array.isArray(response.data) ||
-					response.data.type !== "file"
-				) {
-					return;
-				}
-
-				const file = response.data;
-				if (file.content === undefined) {
-					return;
-				}
-
-				// Use Buffer for base64 decoding (Node.js native approach)
-				const jsonContent = Buffer.from(
-					file.content,
-					"base64",
-				).toString("utf-8");
-				const fileContents = JSON.parse(jsonContent) as DocClass;
-				fileContents.jsonFileName = entry.path;
-
-				// Handle Enums file
-				if (entry.path === ENUMS_FILE) {
-					docs.enums = fileContents as unknown as Record<
-						string,
-						DocEnum
-					>;
-					return;
-				}
-
-				// Handle class-like files using extracted category logic
-				const category = getPathCategory(entry.path);
-				if (category !== null) {
-					fileContents.staticClass =
-						category === PATH_CATEGORIES.STATIC_CLASSES ||
-						category === PATH_CATEGORIES.UTILITY_CLASSES;
-					fileContents.struct = category === PATH_CATEGORIES.STRUCTS;
-					docs.classes[fileContents.name] = fileContents;
-				}
-			})(),
-		);
-	await Promise.all(promises);
-
-	const output = generateAnnotations(docs);
-	try {
-		await fs.promises.mkdir("./docs");
-	} catch {
-		// it is fine if it exists already
+			}
+			cls.jsonFileName = jsonFileName;
+			cls.staticClass =
+				category === PATH_CATEGORIES.STATIC_CLASSES ||
+				category === PATH_CATEGORIES.UTILITY_CLASSES;
+			cls.struct = category === PATH_CATEGORIES.STRUCTS;
+			cls.standardLibrary =
+				category === PATH_CATEGORIES.STANDARD_LIBRARIES;
+			docs.classes[name] = cls;
+		}
 	}
-	await fs.promises.writeFile("./docs/annotations.lua", output);
+
+	return docs;
 }
 
 export function generateAnnotations(docs: Docs): string {
@@ -863,11 +807,10 @@ export function generateAnnotations(docs: Docs): string {
 	Object.entries(docs.classes)
 		.sort(([aName], [bName]) => aName.localeCompare(bName))
 		.forEach(([name, cls]) => {
-			output += generateClassAnnotations(
-				cls.jsonFileName ?? name,
-				docs.classes,
-				cls,
-			);
+			const jsonFileName = cls.jsonFileName ?? name;
+			output += cls.standardLibrary
+				? generateStandardLibraryAnnotations(jsonFileName, cls)
+				: generateClassAnnotations(jsonFileName, docs.classes, cls);
 		});
 
 	Object.entries(docs.enums)
@@ -881,10 +824,4 @@ export function generateAnnotations(docs: Docs): string {
 		});
 
 	return output;
-}
-
-export async function run(): Promise<void> {
-	console.log("Building documentation...");
-	await buildDocs();
-	console.log("Build finished");
 }
