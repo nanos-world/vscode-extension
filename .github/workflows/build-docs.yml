@@ -3,8 +3,6 @@ on:
   push:
     branches: [docgen]
   workflow_dispatch:
-  schedule:
-    - cron: "0 0 * * *"
 
 concurrency:
   group: docgen-output
