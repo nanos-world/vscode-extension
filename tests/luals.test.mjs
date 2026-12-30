@@ -63,6 +63,12 @@ local starts = text:StartsWith("A") and string.EndsWith(text, "B")
 ---@type string[]
 local pieces = text:Split(",")
 print(starts, pieces, text:Split(), text:ToTable(), ("{1} {2}"):FormatArgs("a", 2), text:find("A"))
+
+-- A variable number of returns, and tables with keys that depend on the asset
+local first, second = Blueprint(Vector(), Rotator(), ""):CallBlueprintEvent("")
+---@type string
+local key = Assets.GetMaps("")[1].key
+print(first, second, key, Assets.GetMaps("")[1].author)
 return Character.GetPairs()
 `,
 		);

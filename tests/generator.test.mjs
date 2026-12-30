@@ -95,6 +95,15 @@ test("published API shape, ownership links, inheritance and collections", () => 
 		output,
 		/---@param \.\.\. any.*\n.*\nfunction string\.FormatArgs\(self, \.\.\.\)/,
 	);
+	assert.doesNotMatch(output, /@param \.\.\.\?|@return \S*\.\.\.|\.\.\.: /);
+	assert.match(
+		output,
+		/\[Client Side\].*\n---Also available on .*\[Server Side\]<\/b> as <code>Events\.CallRemote\(event_name, player, reliability, \.\.\.\)/,
+	);
+	assert.match(
+		output,
+		/\[Server Side\].*\n---Also available on .*\[Client Side\]<\/b> as <code>Entity:CallRemoteEvent\(event_name, reliability, \.\.\.\)/,
+	);
 	assert.doesNotMatch(output, /function (string[:.]find|math[:.]|table[:.])/);
 	assert.ok(output.includes("---@class Character.Inherited : Character"));
 	assert.ok(

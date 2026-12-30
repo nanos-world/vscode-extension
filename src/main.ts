@@ -239,9 +239,12 @@ function generateType(typed: DocTyped): ComplexType {
 			name: `{ ${typed.table_properties
 				.map(
 					(prop) =>
-						`${prop.name}: ${generateType({
-							type: prop.type,
-						}).toString()}`,
+						// LuaLS has no "..." field, any other key is written as [string]
+						`${prop.name === "..." ? "[string]" : prop.name}: ${generateType(
+							{
+								type: prop.type,
+							},
+						).toString()}`,
 				)
 				.join(", ")} }`,
 			array: typeString.endsWith("[]"),
@@ -255,6 +258,11 @@ function generateReturns(rets?: DocReturn[]): string {
 	if (rets === undefined) return "";
 	return rets
 		.map((ret) => {
+			// LuaLS expects "any ..." for a variable number of returns, not "any..."
+			if (ret.type.endsWith("...")) {
+				return `\n---@return ${ret.type.slice(0, -3)} ... ${generateInlineDocstring(ret)}`;
+			}
+
 			const type = generateType(ret);
 			return `\n---@return ${type.toString() + (type.optional ? "?" : "")} ${generateInlineDocstring(ret)}`;
 		})
@@ -290,9 +298,8 @@ function generateParams(params?: DocParameter[]): {
 
 	params.forEach(function (param) {
 		param.name = param.name ?? "missing_name";
-		if (param.name.endsWith("...")) param.name = "...";
 
-		// The standard libraries mark varargs in the type instead of the name
+		// The API marks varargs in the type, e.g. "any..."
 		if (param.type.endsWith("...")) {
 			param.name = "...";
 			param.type = param.type.slice(0, -3);
@@ -322,17 +329,33 @@ function generateInlineParams(params: DocParameter[]): string {
 		.join(", ");
 }
 
+// While a call is incomplete LuaLS shows only one of the signatures, so each one points to the others
+function generateOtherSides(
+	fun: DocFunction,
+	accessor: string,
+	siblings: DocFunction[],
+): string {
+	return siblings
+		.filter((other) => other !== fun && other.name === fun.name)
+		.map(
+			(other) =>
+				`\n---Also available on ${generateAuthorityString(other.authority)} as <code>${accessor}${other.name}(${generateParams(other.parameters).names})</code><br/>`,
+		)
+		.join("");
+}
+
 function generateFunction(
 	jsonFileName: string,
 	fun: DocFunction,
 	className: string,
 	accessor: string = "",
 	isStatic: boolean = false,
+	siblings: DocFunction[] = [],
 ): string {
 	const params = generateParams(fun.parameters);
 	return `
 
----${generateAuthorityString(fun.authority)}
+---${generateAuthorityString(fun.authority)}${generateOtherSides(fun, accessor, siblings)}
 ---${generateDocsLink(jsonFileName, className, `${isStatic ? "static-function" : "function"}-${fun.anchor ?? fun.name.toLowerCase()}`)}
 ---
 ---${generateDocstring(fun)}${params.string}${generateReturns(fun.return)}
@@ -525,7 +548,8 @@ function generateClassAnnotations(
 
 	let staticFunctions = "";
 	if (cls.static_functions !== undefined) {
-		[...cls.static_functions]
+		const siblings = cls.static_functions;
+		[...siblings]
 			.sort((a, b) => a.name.localeCompare(b.name))
 			.forEach((fun) => {
 				if (
@@ -549,13 +573,15 @@ function generateClassAnnotations(
 					cls.name,
 					`${cls.name}.`,
 					true,
+					siblings,
 				);
 			});
 	}
 
 	let functions = "";
 	if (cls.functions !== undefined) {
-		[...cls.functions]
+		const siblings = cls.functions;
+		[...siblings]
 			.sort((a, b) => a.name.localeCompare(b.name))
 			.forEach((fun) => {
 				if (
@@ -571,6 +597,7 @@ function generateClassAnnotations(
 					cls.name,
 					`${cls.name}:`,
 					false,
+					siblings,
 				);
 			});
 	}
